@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Market Online LIVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sugary, cosy, kawaii — a pink-and-cream storybook Christmas night
+   IDEA: a snow-globe market square; every panel is a frosted, bow-tied gift tag
+   PICTURE: the full-screen 3D market — tree, ferris wheel, carousel, pink photobooth
+   COLOUR and TYPE: rose pink, berry red, cream and lantern gold; Pacifico logo, Mali Thai text
+   LAYOUT: logo + activity list left, round buttons top-right, chat pill bottom, LIVE pill bottom-right */
+:root{color-scheme:light;--pk:#e95f8d;--pk2:#f7a8c2;--rose:#b9284a;--cream:#fff6f1;--line:#f4b9cc;--ink:#6b2340;--gold:#f1c25b;--mute:#9a6a7c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1640;color:var(--ink);font:15px/1.5 Mali,system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ui{position:fixed;z-index:5}
+body.obs .ui.ctl{display:none!important}
+.frost{background:linear-gradient(#fffafc,#ffeef4);border:3px solid #fff;box-shadow:0 0 0 2px var(--line),0 10px 26px #3a0f2a55;border-radius:22px}
+/* logo */
+#logo{top:10px;left:14px;text-align:center;pointer-events:none}
+#logo .s{font:400 clamp(24px,3.2vw,40px)/1 Pacifico,cursive;color:#c8396a;-webkit-text-stroke:5px #fff;paint-order:stroke fill;filter:drop-shadow(0 3px 4px #3a0f2a66)}
+#logo .p{display:inline-block;margin-top:2px;background:linear-gradient(#f36f9b,#d1436f);color:#fff;font:400 clamp(14px,1.8vw,20px) Pacifico;padding:1px 16px 4px;border-radius:99px;border:3px solid #fff;box-shadow:0 3px 8px #3a0f2a55}
+/* activity panel */
+#acts{left:14px;top:clamp(92px,12vw,118px);width:236px;padding:10px 10px 12px;max-height:calc(100vh - 390px);overflow-y:auto}
+#acts h2{margin:0 auto 8px;width:max-content;background:linear-gradient(#f36f9b,#d1436f);color:#fff;font:700 16px Mali;padding:4px 18px;border-radius:99px;border:3px solid #fff}
+#acts button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;margin:5px 0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 2px #fbd9e4;font-weight:700;font-size:14px;text-align:left;min-height:42px}
+#acts button i{font-style:normal;font-size:22px;width:28px;text-align:center}
+#acts button:hover{background:#ffe1ea}
+#actsTog{display:none}
+/* top-right round buttons */
+#tr{top:12px;right:12px;display:flex;gap:10px}
+.rb{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff4f8,#f6b5c9);border:3px solid #fff;box-shadow:0 0 0 2px #e27c9e,0 6px 14px #3a0f2a55;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;line-height:1.05;color:var(--rose)}
+.rb i{font-style:normal;font-size:24px;line-height:1.1}
+.rb.on{background:radial-gradient(circle at 50% 35%,#fff,#f37aa0);color:#fff}
+/* feed */
+#feed{right:14px;top:140px;width:min(280px,40vw);max-height:34vh;display:flex;flex-direction:column;gap:5px;overflow:hidden;mask-image:linear-gradient(transparent,#000 25%)}
+#feed .m{background:#fff6f9e8;padding:5px 11px;border-radius:14px;font-size:13.5px;line-height:1.35;animation:pop .3s;box-shadow:0 2px 6px #3a0f2a33}
+#feed .m b{color:var(--pk);margin-right:5px}
+#feed .m.sys{background:#ffe6a8ee}
+@keyframes pop{from{transform:translateX(14px);opacity:0}}
+#modeRow{right:14px;top:88px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 300px)}
+.pill{background:#fff6f9f2;border-radius:99px;padding:7px 14px;font-weight:700;font-size:13.5px;box-shadow:0 0 0 2px var(--line),0 4px 10px #3a0f2a44;min-height:40px;white-space:nowrap}
+.pill.on{background:linear-gradient(#f36f9b,#d1436f);color:#fff;box-shadow:0 0 0 2px #fff,0 4px 10px #3a0f2a44}
+.lb{left:0;right:0;height:9vh;background:#0b0710;z-index:4;pointer-events:none;transition:transform .6s}
+#lbT{top:0;transform:translateY(-100%)}#lbB{bottom:0;transform:translateY(100%)}
+body.cine #lbT,body.cine #lbB{transform:none}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menu .tile{min-height:96px;justify-content:center;font-size:14px}.menu .tile i{font-style:normal;font-size:34px}.menu .tile small{color:var(--mute);font-weight:500}
+/* studio */
+body.studio .ui.ctl{display:none!important}
+#studio{display:none}#studio.on{display:block}
+#stTitle{position:fixed;z-index:6;left:50%;top:12px;transform:translateX(-50%);padding:6px 20px;text-align:center;white-space:nowrap}
+#stTitle b{font:400 22px Pacifico;color:#c8396a}#stTitle span{display:block;font-size:12.5px;color:var(--mute)}
+#stPanel{position:fixed;z-index:6;right:14px;top:84px;bottom:104px;width:min(360px,92vw);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;gap:4px;padding:8px;background:linear-gradient(#f36f9b,#d1436f);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;color:#fff;font-weight:700;font-size:13px;padding:7px 10px;border-radius:12px;min-height:38px}
+.tabs button.on{background:#fff;color:var(--rose)}
+#stPanel .bd{padding:10px 12px 16px;overflow-y:auto;flex:1}
+#stPanel [data-p]{display:none}#stPanel [data-p].on{display:block}
+#stPanel h3{margin:12px 0 6px;font-size:14px;color:var(--rose)}#stPanel h3:first-child{margin-top:0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#stBar{position:fixed;z-index:6;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none;border-radius:20px}
+#stBar button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:58px;min-height:54px;padding:4px 6px;border-radius:14px;font-size:11.5px;font-weight:700;line-height:1.1}
+#stBar button i{font-style:normal;font-size:20px}
+#stBar button:hover{background:#ffe1ea}#stBar button.on{background:linear-gradient(#f36f9b,#d1436f);color:#fff}
+#stBar .x{background:#2b1d1f;color:#fff}
+body.studio #feed{left:14px;right:auto;top:96px;width:min(260px,36vw)}
+@media(max-width:760px){#stPanel{left:8px;right:8px;width:auto;top:auto;bottom:84px;height:40vh}#stTitle{top:62px;padding:4px 14px}#stTitle b{font-size:17px}body.studio #feed{display:none}#stBar{bottom:8px}#stBar button{min-width:52px}}
+/* quiz */
+#quiz{inset:0;z-index:22;background:#2a0f2ad9;display:none;place-items:center;padding:14px}#quiz.on{display:grid}
+#quiz .qcard{width:min(1000px,100%);height:min(94vh,860px);display:flex;flex-direction:column;overflow:hidden}
+#quiz header{background:linear-gradient(#f36f9b,#d1436f);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
+#quiz header h2{margin:0;font:400 clamp(18px,2.6vw,24px) Pacifico;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#quiz header button{color:#fff;font-size:24px;min-width:44px;min-height:44px;border-radius:12px}
+#quiz header .bk{font-size:14px;font-weight:700;background:#fff3;padding:0 12px}
+#qzMain{overflow:auto;padding:16px 18px 22px;flex:1}
+.qzIntro{margin:0 0 12px;color:var(--mute);font-size:14px}
+.lvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:10px}
+.lv{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:inset 0 0 0 2px #fbd9e4;display:grid;gap:6px;align-content:start}
+.lv .tag{font:400 30px/1 Pacifico;color:#c8396a}.lv .th{font-weight:700}.lv small{color:var(--mute);font-size:12.5px;line-height:1.4}
+.lv .go{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#ffeef4;border-radius:12px;padding:7px 10px;font-weight:700;font-size:13.5px;min-height:42px;text-align:left}
+.lv .go:hover{background:#ffd9e5}.stars{color:#f0a92b;letter-spacing:1px;white-space:nowrap;font-size:14px}
+.qtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.qtop b{white-space:nowrap;font-size:14px;color:var(--rose)}
+.prog{flex:1;height:10px;background:#ffe1ea;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#f37aa0,#f3c35b);transition:width .3s}
+.qzBody{display:grid;gap:18px}.qzBody.read{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.passage{background:#fff;border-radius:16px;padding:14px 18px;box-shadow:inset 0 0 0 2px #fbd9e4;font-size:16px;line-height:1.75;white-space:pre-line;max-height:66vh;overflow:auto}
+.passage h3{margin:0 0 6px;font:400 22px Pacifico;color:#c8396a;white-space:normal;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.qtext{font-size:clamp(18px,2.2vw,22px);font-weight:700;margin:4px 0 14px;line-height:1.45}
+.opts{display:grid;gap:8px}.opt{background:#fff;border-radius:14px;padding:11px 14px;text-align:left;font-size:16px;font-weight:700;box-shadow:inset 0 0 0 2px #f6d3df;min-height:50px;display:flex;gap:10px;align-items:center}
+.opt span{flex:none;width:28px;height:28px;border-radius:50%;background:#ffe1ea;display:grid;place-items:center;font-size:13px;color:var(--rose)}
+.opt:hover:not(:disabled){background:#fff3f7}.opt:disabled{cursor:default}
+.opt.ok{background:#e3f7ea;box-shadow:inset 0 0 0 2px #3a9a5a}.opt.no{background:#fde4e8;box-shadow:inset 0 0 0 2px #d62f55}
+.fb{margin-top:12px;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.5}.fb.ok{background:#e3f7ea;color:#1f6a42}.fb.no{background:#fde4e8;color:#a3213f}
+.qnav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.qnav .btn{width:auto;flex:1;min-width:140px}
+.spk{background:#ffeef4;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;color:var(--rose);min-height:36px;flex:none}
+.res{text-align:center;padding:10px 0}.res .big{font:400 64px/1.1 Pacifico;color:#c8396a}.res .stars{font-size:36px;letter-spacing:6px}
+.rv{display:grid;gap:8px;margin-top:14px;text-align:left}.rv div{background:#fff;border-radius:12px;padding:9px 12px;box-shadow:inset 0 0 0 2px #fbd9e4;font-size:14px}.rv .w{box-shadow:inset 0 0 0 2px #f4a3b5}
+@media(max-width:760px){.qzBody.read{grid-template-columns:1fr}.passage{max-height:34vh;font-size:15px}#quiz{padding:6px}#quiz .qcard{height:96vh}#qzMain{padding:12px}}
+.phSec{margin:12px 0 6px;font-size:13.5px;font-weight:700;color:var(--rose);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#3ac36a;box-shadow:0 0 0 3px #3ac36a33;flex:none}.dot.npc{background:#c9b3bd;box-shadow:none}
+.phRow{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border-radius:14px;padding:8px 10px;margin-bottom:6px;box-shadow:inset 0 0 0 2px #fbd9e4;text-align:left;min-height:48px;font-weight:700}
+.phRow small{color:var(--mute);font-weight:500;display:block;font-size:12px}.phRow .ck{margin-left:auto;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 0 0 2px #f4b9cc;display:grid;place-items:center;color:#fff;flex:none}
+.phRow[aria-pressed=true]{background:#ffeef4;box-shadow:inset 0 0 0 2px var(--pk)}.phRow[aria-pressed=true] .ck{background:var(--pk);box-shadow:none}.phRow[aria-pressed=true] .ck::after{content:'✓'}
+.phRow:disabled{opacity:.45}
+/* on-screen controls */
+#joy{left:22px;bottom:104px;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ffffff88 0 42%,#ffd6e4b0 43%);border:3px solid #fff;box-shadow:0 0 0 2px #e27c9e88,0 8px 18px #3a0f2a44;touch-action:none;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+#joy::before{content:'';position:absolute;inset:10px;border-radius:50%;border:2px dashed #f4b9cc;pointer-events:none}
+#joyKnob{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#f37aa0);border:3px solid #fff;box-shadow:0 4px 10px #3a0f2a55;pointer-events:none}
+#joy .hint{position:absolute;bottom:-22px;font-size:11.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000a;white-space:nowrap;pointer-events:none}
+#jumpBtn{right:22px;bottom:96px;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#ffd1e0,#e95f8d);border:4px solid #fff;box-shadow:0 0 0 2px #e27c9e,0 8px 18px #3a0f2a55;color:#fff;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation;text-shadow:0 1px 2px #b9284a;user-select:none;-webkit-user-select:none}
+#jumpBtn i{font-style:normal;font-size:30px;line-height:1}#jumpBtn:active,#jumpBtn.p{transform:scale(.9)}
+@media(max-width:760px){#joy{left:14px;bottom:198px;width:106px;height:106px}#jumpBtn{right:14px;bottom:196px;width:80px;height:80px}body #modeRow{top:118px;left:8px;right:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}#modeRow .pill{flex:none}}
+/* toast & wish */
+#toast{top:clamp(86px,9vw,96px);left:50%;transform:translateX(-50%);padding:8px 20px;font-weight:700;opacity:0;transition:.4s;pointer-events:none;text-align:center;max-width:60vw}
+#toast.on{opacity:1}
+#wish{bottom:170px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;transition:.5s;pointer-events:none;padding:10px 24px;max-width:min(560px,86vw);text-align:center}
+#wish.on{opacity:1;transform:translateX(-50%)}
+#wish small{display:block;color:var(--pk);font-weight:700;font-size:13px}
+#wish p{margin:2px 0 0;font-size:19px;font-weight:700}
+#count{inset:0;display:grid;place-items:center;pointer-events:none;font:400 22vh Pacifico;color:#fff;-webkit-text-stroke:6px #e95f8d;paint-order:stroke fill;opacity:0}
+#flash{inset:0;background:#fff;opacity:0;pointer-events:none}
+/* bottom bar */
+#me{left:14px;bottom:12px;display:flex;align-items:center;gap:8px}
+#me .av{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#f7c3d4);border:4px solid #fff;box-shadow:0 0 0 3px #e27c9e,0 6px 14px #3a0f2a55;display:grid;place-items:center;font-size:34px;overflow:hidden}
+#me .av img{width:100%;height:100%;object-fit:cover}
+#me .nm{background:#fff;padding:4px 14px;border-radius:99px;font-weight:700;box-shadow:0 0 0 2px var(--line),0 4px 10px #3a0f2a44}
+#me .nm small{display:block;font-size:11.5px;color:var(--mute);font-weight:500;line-height:1.1}
+#cmd{left:250px;right:470px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px}
+#chips button{flex:none;background:#fff6f9f0;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;box-shadow:0 0 0 2px var(--line),0 3px 8px #3a0f2a44;min-height:34px}
+#chips button:hover{background:#ffd9e5}
+#cmdForm{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:99px}
+#cmdForm .gift{font-size:24px;width:42px;height:42px;flex:none}
+#cmdForm input{border:0;background:transparent;font-size:16px;padding:8px 4px}
+#vName{width:86px;flex:none;border-right:2px solid #f6cbd9!important;font-weight:700;color:var(--pk)}
+#vText{flex:1}
+#cmdForm .send{width:44px;height:44px;border-radius:50%;background:linear-gradient(#f36f9b,#d1436f);color:#fff;font-size:18px;flex:none}
+#br{right:14px;bottom:14px;display:flex;align-items:flex-end;gap:10px}
+#br .rb{width:62px;height:62px}
+#live{display:flex;align-items:center;gap:8px;background:linear-gradient(#f36f9b,#d1436f);color:#fff;border:3px solid #fff;border-radius:99px;padding:6px 14px;font-weight:700;box-shadow:0 6px 14px #3a0f2a55;white-space:nowrap;height:52px}
+#live b{font:400 22px Pacifico;line-height:1}
+#live span{background:#fff3;border-radius:99px;padding:2px 10px;font-size:13px}
+/* sheets */
+.sheet{right:14px;top:92px;bottom:96px;width:min(370px,92vw);display:none;flex-direction:column;overflow:hidden;z-index:8}
+.sheet.on{display:flex}
+.sheet header{background:linear-gradient(#f36f9b,#d1436f);color:#fff;padding:9px 14px;display:flex;justify-content:space-between;align-items:center}
+.sheet h2{margin:0;font-size:18px}
+.sheet header button{color:#fff;font-size:24px;width:40px;height:40px}
+.sheet .bd{padding:12px 14px 18px;overflow-y:auto}
+.sheet h3{margin:14px 0 6px;font-size:14.5px;color:var(--rose)}
+.sheet h3:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.tile{background:#fff;border:2px solid #f6d3df;border-radius:14px;padding:6px 4px;font-size:12.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:58px;text-align:center}
+.tile .dot{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 -4px 0 #0002,0 0 0 2px #fff,0 0 0 3px #f6d3df}
+.tile.on{border-color:var(--pk);background:#ffe8ef}
+.seg{display:flex;gap:6px}.seg .tile{flex:1;min-height:44px;justify-content:center}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #f6d3df}
+.sw button.on{box-shadow:0 0 0 3px var(--pk)}
+.field{width:100%;border:2px solid #f6d3df;border-radius:12px;padding:8px 10px;font-size:16px;background:#fff}
+.btn{background:linear-gradient(#f36f9b,#d1436f);color:#fff;border-radius:14px;padding:9px 12px;font-weight:700;min-height:44px;width:100%}
+.btn.g{background:#fff;color:var(--rose);box-shadow:inset 0 0 0 2px var(--line)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0}
+.row label{font-weight:700;font-size:13.5px}
+.row input[type=range]{width:150px;accent-color:var(--pk)}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--pk)}
+.note{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.fr{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:6px 8px;margin-bottom:6px;box-shadow:inset 0 0 0 2px #fbd9e4}
+.fr b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr button{background:#ffe1ea;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;min-height:34px}
+#gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#gal button{padding:0;border-radius:12px;overflow:hidden;border:2px solid #f6d3df}
+#gal img{width:100%;display:block}
+/* photo modal */
+#modal{inset:0;background:#2a0f2ae0;display:none;place-items:center;z-index:20;padding:16px}
+#modal.on{display:grid}
+#modal .card{padding:14px;max-width:min(520px,94vw);max-height:94vh;display:flex;flex-direction:column;gap:8px}
+#modal img{max-height:66vh;width:auto;max-width:100%;border-radius:12px;align-self:center}
+#modal p{margin:0;font-size:13.5px;text-align:center}
+/* start */
+#start{inset:0;z-index:30;display:grid;place-items:center;background:#1d1640 url(start.jpg) center/cover;padding:16px}
+#start .card{padding:26px 28px 22px;max-width:500px;text-align:center}
+#start .s{font:400 clamp(30px,6vw,48px)/1.1 Pacifico;color:#c8396a;-webkit-text-stroke:5px #fff;paint-order:stroke fill}
+#start p{margin:8px 0 16px}
+#start .btn{font-size:18px;min-height:52px}
+#start small{display:block;color:var(--mute);margin-top:10px;font-size:12.5px}
+#start[hidden]{display:none}#start .card{max-height:94vh;overflow:auto;width:min(440px,100%)}
+.tabs2{display:flex;gap:6px;background:#ffe1ea;padding:4px;border-radius:14px;margin:8px 0 10px}.tabs2 button{flex:1;border-radius:11px;padding:8px;font-weight:700;min-height:42px}.tabs2 button.on{background:#fff;color:var(--rose);box-shadow:0 2px 6px #3a0f2a22}
+#authForm{display:grid;gap:9px;text-align:left}#authForm label{display:grid;gap:4px;font-weight:700;font-size:13.5px}#authForm label[hidden]{display:none}
+.msg{color:#c8283c;font-weight:700;font-size:13.5px;min-height:1.3em;margin:0}
+#recent{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0 6px}#recent:empty{display:none}
+.chipAcc{background:#fff;border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px;box-shadow:0 0 0 2px var(--line);min-height:36px}
+#guestGo{margin-top:8px}
+#lock{inset:0;background:#2a0f2ae0;display:none;place-items:center;z-index:25;padding:16px}#lock.on{display:grid}
+#lock .card{padding:22px;width:min(380px,100%);display:grid;gap:10px;text-align:center}
+#lock h2{margin:0;font-size:20px;color:var(--rose)}#lock p{margin:0;font-size:13.5px;color:var(--mute)}#lock input[hidden]{display:none}
+#me .lo{display:block;font-size:11.5px;color:var(--pk);font-weight:700;padding:0;margin-top:1px;text-decoration:underline}
+.admBar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#e9f8ee;border-radius:12px;padding:8px 10px;margin-bottom:8px;font-weight:700;font-size:13.5px;color:#1f6a42}
+.admBar button{background:#fff;border-radius:10px;padding:5px 12px;font-size:12.5px;font-weight:700;min-height:36px;box-shadow:inset 0 0 0 2px #bfe6cc}
+@media(max-width:1100px){#cmd{left:250px;right:14px;bottom:88px}#acts{width:200px}}
+@media(max-width:760px){
+ #logo{left:8px;top:6px;text-align:left}#logo .s{font-size:22px;-webkit-text-stroke:4px #fff}#logo .p{font-size:13px;padding:0 10px 2px}
+ #tr{gap:6px;top:8px;right:8px}#tr .rb{width:48px;height:48px;font-size:0}#tr .rb i{font-size:20px}
+ #acts{display:none;top:70px;left:8px;width:220px;max-height:55vh;z-index:9}#acts.on{display:block}
+ #actsTog{display:flex;left:8px;top:70px;width:auto;height:40px;border-radius:99px;padding:0 14px;flex-direction:row;gap:6px;font-size:13px}
+ #feed{top:166px;right:8px;max-height:16vh;width:58vw}
+ #modeRow{top:64px;right:8px;gap:5px}.pill{font-size:12px;padding:5px 10px;min-height:36px}
+ #me{display:none}
+ #cmd{left:8px;right:8px;bottom:70px}
+ #br{right:8px;left:8px;bottom:8px;justify-content:space-between}#br .rb{width:52px;height:52px}#live{height:46px}
+ .sheet{left:8px;right:8px;width:auto;top:auto;bottom:150px;height:56vh}
+ #wish{bottom:220px}#toast{max-width:90vw}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="ui" id="logo"><div class="s">Christmas Market</div><div class="p">Online LIVE</div></div>
+<button class="ui ctl rb" id="actsTog"><i>🎄</i>กิจกรรม</button>
+<nav class="ui ctl frost" id="acts"><h2>กิจกรรมในงาน</h2></nav>
+<div class="ui ctl" id="tr">
+  <button class="rb" data-s="dress"><i>👗</i>แต่งตัว</button>
+  <button class="rb" data-s="friends"><i>👫</i>เพื่อน</button>
+  <button class="rb" data-s="album"><i>🖼️</i>คลังภาพ</button>
+  <button class="rb" data-s="admin"><i>⚙️</i>ตั้งค่า</button>
+</div>
+<div class="ui ctl" id="modeRow"><button class="pill" id="tourBtn">🚶 เที่ยวงานอัตโนมัติ</button><button class="pill" id="quizBtn">📝 English Quiz</button><button class="pill" id="studioBtn">🎄 สตูดิโอแต่งต้นไม้</button><button class="pill" id="cineBtn">🎬 มุมกล้อง Cinema</button></div>
+<div class="ui lb" id="lbT"></div><div class="ui lb" id="lbB"></div>
+<div class="ui" id="feed" aria-live="polite"></div>
+<div class="ui frost" id="toast"></div>
+<div class="ui frost" id="wish"><small id="wishWho"></small><p id="wishTxt"></p></div>
+<div class="ui" id="count"></div>
+<div class="ui" id="flash"></div>
+
+<div class="ui ctl" id="joy" role="application" aria-label="จอยสติ๊กเดิน: ลากเพื่อเดิน"><div id="joyKnob"></div><span class="hint">ลากเพื่อเดิน</span></div>
+<button type="button" class="ui ctl" id="jumpBtn" aria-label="กระโดด (Space)"><i>⤒</i>กระโดด</button>
+<div class="ui ctl" id="me"><div class="av" id="meAv">🎅</div><div class="nm"><span id="meName"></span><small id="meStat">ของขวัญที่ได้รับ 0</small><button class="lo" id="logoutBtn" type="button">ออกจากระบบ</button></div></div>
+<div class="ui ctl" id="cmd">
+  <div id="chips"></div>
+  <form id="cmdForm" class="frost" autocomplete="off">
+    <button type="button" class="gift" id="giftBtn" aria-label="ส่งของขวัญ">🎁</button>
+    <input id="vName" value="ผู้ชม01" aria-label="ชื่อผู้ชม (ทดสอบ)">
+    <input id="vText" placeholder="พิมพ์ข้อความ / คำสั่ง…" aria-label="คอมเมนต์">
+    <button class="send" aria-label="ส่ง">➤</button>
+  </form>
+</div>
+<div class="ui ctl" id="br">
+  <button class="rb" data-s="dress"><i>👗</i>เปลี่ยนชุด</button>
+  <button class="rb" id="shot"><i>📷</i>ถ่ายรูป</button>
+  <button class="rb" id="mapBtn"><i>🗺️</i>แผนที่</button>
+  <button class="rb" id="music"><i>🎶</i>เพลง</button>
+  <div id="live"><b>LIVE</b><span id="cnt">ผู้เล่น 1</span></div>
+</div>
+
+<section class="ui ctl frost sheet" id="sh-dress">
+  <header><h2>แต่งตัวละคร</h2><button data-x aria-label="ปิด">×</button></header>
+  <div class="bd">
+    <h3>ชื่อ</h3><input class="field" id="pName" maxlength="14"><p class="note" id="pNameNote"></p><p style="margin:8px 0 0"><button type="button" class="btn g" id="logoutBtn2">ออกจากระบบ / เปลี่ยนผู้เล่น</button></p>
+    <h3>เพศ</h3><div class="seg" id="gender"></div>
+    <h3>หน้าตา</h3><div class="seg" id="faceSel"></div>
+    <h3>สีผิว</h3><div class="sw" id="skin"></div>
+    <h3>สีผม</h3><div class="sw" id="hair"></div>
+    <h3>ชุดคริสต์มาส 6 คอลเลกชัน</h3><div class="grid" id="outfits"></div>
+    <h3>แต่งเป็นตัวละคร 10 แบบ</h3><div class="grid" id="costumes"></div>
+  </div>
+</section>
+<section class="ui ctl frost sheet" id="sh-menu">
+  <header><h2>Popcorn &amp; Drinks</h2><button data-x aria-label="ปิด">×</button></header>
+  <div class="bd"><div class="menu" id="menuGrid"></div><p class="note">ตัวละครจะเดินไปซื้อที่ซุ้ม แล้วถือดื่มระหว่างเที่ยวงาน ป๊อปคอร์นถือมือซ้าย เครื่องดื่มถือมือขวา</p></div>
+</section>
+<section class="ui ctl frost sheet" id="sh-cinema">
+  <header><h2>โรงหนังกลางแจ้ง</h2><button data-x aria-label="ปิด">×</button></header>
+  <div class="bd">
+    <div class="fr" style="flex-direction:column;align-items:flex-start;gap:2px"><b id="nowTitle" style="white-space:normal"></b><small id="nowLeft" style="color:var(--mute)"></small></div>
+    <h3>เลือกหนังที่จะฉาย</h3><div class="grid" id="movieGrid"></div>
+    <h3>เข้าชม</h3>
+    <div style="display:grid;gap:6px"><button class="btn" id="cSolo">🎟 ซื้อตั๋ว แล้วนั่งดูคนเดียว</button><button class="btn" id="cLove">💕 ชวนเพื่อนนั่งเลิฟซีทด้วยกัน</button><button class="btn g" id="cCam">🎥 ดูจากมุมโรงหนัง</button></div>
+    <h3>รีแอคชันระหว่างดู</h3><div class="seg" id="reactRow"></div>
+    <p class="note">ผู้ชมพิมพ์ได้: ดูหนัง @ชื่อ • ปรบมือ • หัวเราะ • ส่งหัวใจ • ว้าว • ขอหนัง เพนกวิน</p>
+  </div>
+</section>
+<section class="ui ctl frost sheet" id="sh-photo">
+  <header><h2>📸 ถ่ายรูปกับเพื่อน</h2><button data-x aria-label="ปิด">×</button></header>
+  <div class="bd">
+    <input class="field" id="phSearch" placeholder="ค้นหาชื่อเพื่อน…" aria-label="ค้นหาชื่อเพื่อน">
+    <p class="note" id="phPicked" style="margin:8px 0 4px"></p>
+    <div id="phList"></div>
+    <div style="display:grid;gap:6px;margin-top:10px;position:sticky;bottom:-18px;background:linear-gradient(transparent,#fff3f7 22%);padding:14px 0 6px">
+      <button type="button" class="btn" id="phGo">📸 ไปถ่ายที่ Photobooth</button>
+      <div style="display:flex;gap:6px"><button type="button" class="btn g" id="phSolo">ถ่ายคนเดียว</button><button type="button" class="btn g" id="phView">ถ่ายมุมกล้องนี้</button></div>
+    </div>
+  </div>
+</section>
+<section class="ui ctl frost sheet" id="sh-friends">
+  <header><h2>เพื่อนในตลาด</h2><button data-x aria-label="ปิด">×</button></header>
+  <div class="bd"><div id="flist"></div><p class="note">เลือกเพื่อนแล้วส่งของขวัญ ถ่ายรูปคู่ หรือชวนนั่งม้านั่งดื่มโกโก้ด้วยกัน</p></div>
+</section>
+<section class="ui ctl frost sheet" id="sh-album">
+  <header><h2>คลังภาพ Photobooth</h2><button data-x aria-label="ปิด">×</button></header>
+  <div class="bd"><div id="gal"></div><p class="note" id="galEmpty">ยังไม่มีรูป ลองพิมพ์ “ถ่ายรูป @ชื่อเพื่อน” หรือกดปุ่มถ่ายรูป</p></div>
+</section>
+<section class="ui ctl frost sheet" id="sh-admin">
+  <header><h2>ตั้งค่า / แอดมิน</h2><button data-x aria-label="ปิด">×</button></header>
+  <div class="bd">
+    <div class="admBar"><span>🔓 โหมดแอดมิน</span><span style="display:flex;gap:6px"><button type="button" id="aPwd">เปลี่ยนรหัส</button><button type="button" id="aLock">ล็อก</button></span></div>
+    <h3>ข้อความใต้โลโก้</h3><input class="field" id="aTitle" maxlength="30" value="Online LIVE">
+    <div class="row"><label for="aNpc">NPC เดินเล่น</label><input type="range" id="aNpc" min="0" max="16" value="10"></div>
+    <div class="row"><label for="aSnow">หิมะตก</label><input type="range" id="aSnow" min="0" max="100" value="70"></div>
+    <div class="row"><label for="aCam">กล้อง</label><select class="field" id="aCam" style="width:170px"><option value="auto">อัตโนมัติ (ตามกิจกรรม)</option><option value="follow">ติดตามฉัน</option><option value="cine">Cinema (กล้องภาพยนตร์)</option><option value="cinema">โรงหนังกลางแจ้ง</option><option value="orbit">หมุนรอบตลาด</option><option value="top">มุมสูง</option></select></div>
+    <div class="row"><label for="aBots">ผู้ชมจำลอง (ทดสอบ)</label><input type="checkbox" id="aBots" checked></div>
+    <div class="row"><label for="aFw">พลุบนฟ้า</label><input type="checkbox" id="aFw" checked></div>
+    <div class="row"><label for="aLbl">แสดงชื่อเหนือหัว</label><input type="checkbox" id="aLbl" checked></div>
+    <p style="display:grid;gap:6px;margin:10px 0 0">
+      <button class="btn" id="aParade">เริ่มขบวนพาเหรด</button>
+      <button class="btn g" id="aClear">ล้างคำอวยพรและของตกแต่ง</button>
+      <button class="btn g" id="aObs">โหมด OBS (ซ่อนแผงควบคุม)</button>
+    </p>
+    <h3>บัญชีผู้เล่นในเครื่องนี้</h3><div id="accList"></div>
+    <p class="note">โหมด OBS: กด H เพื่อแสดงแผงอีกครั้ง • คอมเมนต์ในหน้านี้เป็นการจำลอง การเชื่อม TikTok/Facebook LIVE จริงต้องใช้เซิร์ฟเวอร์ใน Phase ถัดไป</p>
+  </div>
+</section>
+
+<div id="studio">
+  <div class="frost" id="stTitle"><b>Christmas Tree Studio</b><span>แตะที่ต้นไม้เพื่อแขวน • ลากเพื่อหมุน • <span id="stCount" style="display:inline">0 ชิ้น</span></span></div>
+  <div class="frost" id="stPanel">
+    <div class="tabs" id="stTabs"><button data-t="deco" class="on">ของแต่ง</button><button data-t="light">ไฟประดับ</button><button data-t="gar">สายรุ้ง</button><button data-t="tree">ต้นไม้</button><button data-t="theme">ธีม</button></div>
+    <div class="bd">
+      <div data-p="deco" class="on"><h3>เลือกของแต่ง</h3><div class="grid3" id="stItems"></div>
+        <h3>สี</h3><div class="sw" id="stCols"></div><label class="row" style="margin-top:8px"><span style="font-weight:700;font-size:13.5px">สีที่ชอบเอง</span><input type="color" id="stColor" value="#ff8fb3" style="width:56px;height:36px;border:0;background:none"></label>
+        <h3>ขนาด</h3><div class="seg" id="stSize"></div><h3>ผิว</h3><div class="seg" id="stFin"></div>
+        <p class="note">ของขวัญ: แตะที่ฐานหรือพื้นรอบต้นไม้ • กด “โหมดลบ” แล้วแตะชิ้นที่ต้องการเอาออก</p></div>
+      <div data-p="light"><div class="row"><label for="stLon">เปิดไฟต้นคริสต์มาส</label><input type="checkbox" id="stLon"></div>
+        <h3>สีไฟ</h3><div class="grid3" id="stPal"></div><h3>เอฟเฟกต์</h3><div class="grid3" id="stFx"></div>
+        <div class="row"><label for="stTurns">จำนวนรอบพันไฟ</label><input type="range" id="stTurns" min="3" max="14"></div>
+        <div class="row"><label for="stN">จำนวนดวงไฟ</label><input type="range" id="stN" min="60" max="320" step="10"></div></div>
+      <div data-p="gar"><h3>แบบสาย</h3><div class="grid3" id="stGar"></div><h3>สี</h3><div class="sw" id="stGarC"></div>
+        <div class="row"><label for="stGarT">จำนวนรอบ</label><input type="range" id="stGarT" min="2" max="8"></div></div>
+      <div data-p="tree"><h3>สีต้นไม้</h3><div class="grid3" id="stTree"></div><div class="row"><label for="stSnow">หิมะเกาะบนกิ่ง</label><input type="checkbox" id="stSnow"></div>
+        <h3>ยอดต้น</h3><div class="grid3" id="stTop"></div><h3>สียอดต้น</h3><div class="sw" id="stTopC"></div></div>
+      <div data-p="theme"><h3>ธีมสำเร็จรูป (แต่งให้ทั้งต้น)</h3><div class="grid3" id="stTheme"></div>
+        <p style="display:grid;gap:6px;margin:12px 0 0"><button class="btn" id="stRand">✨ สุ่มแต่งเพิ่ม 30 ชิ้น</button><button class="btn g" id="stGifts">🎁 วางของขวัญใต้ต้นเพิ่ม</button></p>
+        <p class="note">ผู้ชม LIVE พิมพ์ได้: แต่งต้นคริสต์มาส • ไฟวิ่ง • ไฟสายรุ้ง • ไฟชมพู • ธีมหิมะ (ธีมจากผู้ชมเปลี่ยนแค่ไฟ สีต้น และยอดต้น ไม่ลบของที่แต่งไว้)</p></div>
+    </div>
+  </div>
+  <div class="frost" id="stBar">
+    <button id="stUndo"><i>↶</i>ย้อนกลับ</button><button id="stErase"><i>🧽</i>โหมดลบ</button><button id="stClear"><i>🗑️</i>ล้างหมด</button>
+    <button id="stSave"><i>💾</i>บันทึก</button><button id="stLoad"><i>📂</i>โหลด</button><button id="stShot"><i>📸</i>ถ่ายรูป</button>
+    <button id="stShow"><i>✨</i>โชว์ไฟ</button><button id="stDim"><i>🌙</i>กลางคืน</button><button id="stAuto"><i>🔄</i>หมุนเอง</button>
+    <button id="stUp"><i>⬆️</i>มองบน</button><button id="stDown"><i>⬇️</i>มองล่าง</button><button class="x" id="stExit"><i>✖</i>ออก</button>
+  </div>
+</div>
+<div class="ui" id="modal" role="dialog" aria-modal="true"><div class="card frost"><img id="mImg" alt="ภาพจาก Photobooth"><p>บันทึกภาพ: คลิกขวาที่รูป (หรือกดค้างบนมือถือ) แล้วเลือก “บันทึกรูปภาพ”</p><button class="btn" id="mClose">ปิด</button></div></div>
+
+<div class="ui" id="start"><div class="card frost">
+  <div class="s">Christmas Market</div>
+  <p>แต่งตัวชิบิสุดน่ารัก เที่ยวตลาดหิมะ แต่งต้นคริสต์มาส ดูหนัง และถ่ายรูปคู่ที่ Photobooth</p>
+  <div class="tabs2" role="tablist"><button type="button" id="tLogin" class="on">เข้าสู่ระบบ</button><button type="button" id="tReg">สมัครผู้เล่นใหม่</button></div>
+  <form id="authForm" autocomplete="on">
+    <label>ชื่อผู้เล่น<input class="field" id="aName" maxlength="14" autocomplete="username" placeholder="เช่น Peachy"></label>
+    <label>รหัส PIN (ตัวเลข 4–6 หลัก)<input class="field" id="aPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••"></label>
+    <label id="aPin2Row" hidden>ยืนยันรหัส PIN อีกครั้ง<input class="field" id="aPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••"></label>
+    <p class="msg" id="authMsg" role="alert"></p>
+    <button class="btn" id="authGo">เข้าสู่ตลาดคริสต์มาส ♥</button>
+  </form>
+  <div id="recent"></div>
+  <button type="button" class="btn g" id="guestGo">เล่นแบบผู้เยี่ยมชม (ไม่บันทึกข้อมูล)</button>
+  <small>บัญชีผู้เล่นเก็บไว้ในเบราว์เซอร์ของเครื่องนี้ ชุด ต้นไม้ และของขวัญจะจำแยกตามแต่ละคน</small>
+</div></div>
+<div class="ui" id="quiz" role="dialog" aria-modal="true" aria-labelledby="qzTitle"><div class="qcard frost">
+  <header><button type="button" class="bk" id="qzBack" hidden>‹ เลือกระดับ</button><h2 id="qzTitle">Christmas English Challenge</h2><button type="button" id="qzClose" aria-label="ปิด">×</button></header>
+  <div id="qzMain"></div>
+</div></div>
+<div class="ui" id="lock" role="dialog" aria-modal="true"><div class="card frost">
+  <h2 id="lkTitle">🔒 ใส่รหัสแอดมิน</h2><p id="lkSub"></p>
+  <form id="lkForm" style="display:grid;gap:8px">
+    <input class="field" id="lkPass" type="password" autocomplete="current-password" placeholder="รหัสแอดมิน" aria-label="รหัสแอดมิน">
+    <input class="field" id="lkPass2" type="password" autocomplete="new-password" placeholder="ยืนยันรหัสอีกครั้ง" aria-label="ยืนยันรหัสแอดมิน" hidden>
+    <p class="msg" id="lkMsg" role="alert"></p>
+    <button class="btn">ยืนยัน</button><button type="button" class="btn g" id="lkCancel">ยกเลิก</button>
+  </form>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const TAU=Math.PI*2;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- renderer / scene ---------- */
+const renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog(0x8a6aa8,38,95);
+const camera=new THREE.PerspectiveCamera(50,1,.1,260);
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',()=>{resize();if(typeof studioView==='function')studioView()});resize();
+
+const MC={};
+const mat=(c,e=0)=>MC[c+'_'+e]||(MC[c+'_'+e]=new THREE.MeshLambertMaterial({color:c,emissive:e}));
+const glow=c=>MC['g'+c]||(MC['g'+c]=new THREE.MeshBasicMaterial({color:c}));
+function canvasTex(w,h,draw,rep){const cv=document.createElement('canvas');cv.width=w;cv.height=h;draw(cv.getContext('2d'),w,h);const t=new THREE.CanvasTexture(cv);if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep)}t.anisotropy=4;return t}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function label(text,o={}){const fg=o.fg||'#fff',bg=o.bg===undefined?'rgba(214,72,118,.94)':o.bg,px=o.px||40,h=o.h||.42,pad=18,font=`700 ${px}px ${o.font||'Mali'}, sans-serif`;
+  const cv=document.createElement('canvas'),x=cv.getContext('2d');x.font=font;
+  const w=Math.ceil(x.measureText(text).width)+pad*2,hh=Math.ceil(px*1.55);cv.width=w;cv.height=hh;x.font=font;
+  if(bg){x.fillStyle=bg;rr(x,3,3,w-6,hh-6,(hh-6)/2);x.fill();if(o.ring){x.strokeStyle=o.ring;x.lineWidth=5;x.stroke()}}
+  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,w/2,hh/2+2);
+  const t=new THREE.CanvasTexture(cv);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
+  s.scale.set(h*w/hh,h,1);s.renderOrder=5;return s}
+function kill(s){if(!s)return;s.parent&&s.parent.remove(s);s.material.map&&s.material.map.dispose();s.material.dispose()}
+
+/* ---------- sky ---------- */
+scene.background=canvasTex(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0e0f3a');g.addColorStop(.45,'#2b2366');g.addColorStop(.75,'#7a4f9a');g.addColorStop(1,'#e2a6c8');x.fillStyle=g;x.fillRect(0,0,w,h)});
+{const n=1100,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=R(0,TAU),e=R(.2,1.45),r=170;p.set([Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r],i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xfff2fa,size:.7,fog:false})))}
+
+/* lights */
+const hemi=new THREE.HemisphereLight(0xffe2f0,0x6b4a7a,.85);scene.add(hemi);
+const dl=new THREE.DirectionalLight(0xffe9f2,.5);dl.position.set(-20,40,30);scene.add(dl);
+function warm(x,y,z,i=1,d=10,c=0xffb870){const l=new THREE.PointLight(c,i,d,1.6);l.position.set(x,y,z);scene.add(l);return l}
+const treeLamp=warm(0,5,0,1.6,22);
+
+/* ---------- ground ---------- */
+const cobble=canvasTex(256,256,(x,w,h)=>{x.fillStyle='#9a8296';x.fillRect(0,0,w,h);for(let j=0;j<8;j++)for(let i=0;i<9;i++){const o=j%2?14:0;x.fillStyle=`hsl(${R(320,345)},${R(12,24)}%,${R(70,80)}%)`;rr(x,i*30+o-12,j*32+2,26,28,10);x.fill();x.fillStyle='rgba(255,255,255,.45)';rr(x,i*30+o-9,j*32+5,15,6,3);x.fill()}},14);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.MeshLambertMaterial({map:cobble}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+const snowRing=new THREE.Mesh(new THREE.RingGeometry(26.5,140,64),mat(0xf6f2ff));snowRing.rotation.x=-Math.PI/2;snowRing.position.y=.02;scene.add(snowRing);
+const mound=new THREE.SphereGeometry(1,14,8);
+for(let i=0;i<70;i++){const a=R(0,TAU),r=i<40?R(25.5,31):R(4.6,24);if(i>=40&&(Math.hypot(Math.cos(a)*r+17,Math.sin(a)*r-15)<6))continue;const m=new THREE.Mesh(mound,mat(0xffffff));const s=i<40?R(.9,2):R(.25,.6);m.scale.set(s,s*.35,s);m.position.set(Math.cos(a)*r,0,Math.sin(a)*r);scene.add(m)}
+
+/* ---------- houses (pink & cream, heavy snow) ---------- */
+const wallTex=(base,beam)=>canvasTex(256,256,(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);x.fillStyle=beam;[[0,118,w,10],[0,0,10,h],[246,0,10,h]].forEach(r=>x.fillRect(...r));
+  [[34,150],[150,150],[34,24],[150,24]].forEach(([a,b])=>{x.fillStyle='#fff';rr(x,a-6,b-6,84,84,30);x.fill();const g=x.createLinearGradient(0,b,0,b+72);g.addColorStop(0,'#ffe9a8');g.addColorStop(1,'#ffb35c');x.fillStyle=g;rr(x,a,b,72,72,26);x.fill();x.fillStyle=beam;x.fillRect(a+33,b,6,72);x.fillRect(a,b+40,72,6);
+   x.fillStyle='#e0457a';for(let k=0;k<5;k++){x.beginPath();x.arc(a+6+k*15,b+80,6,0,TAU);x.fill()}})});
+const walls=[wallTex('#ffeede','#a8746a'),wallTex('#ffd6e2','#b0607a'),wallTex('#fff4e6','#8f6a5a'),wallTex('#f7c9d6','#9c5a6e')].map(t=>new THREE.MeshLambertMaterial({map:t,emissive:0x2a1018}));
+const ROOFC=[0xd7577e,0xb94b6a,0xe68aa6,0x9e6b8e];
+function house(x,z,w,hgt,i,face=true){const g=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,hgt,5),walls[i%4]);b.position.y=hgt/2;g.add(b);
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.8,3.8,4),mat(ROOFC[i%4]));roof.rotation.y=Math.PI/4;roof.scale.z=.78;roof.position.y=hgt+1.9;g.add(roof);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(w*.84,2.6,4),mat(0xffffff));cap.rotation.y=Math.PI/4;cap.scale.z=.8;cap.position.y=hgt+2.75;g.add(cap);
+  for(let k=0;k<7;k++){const s=new THREE.Mesh(mound,mat(0xffffff));s.scale.set(.55,.4,.55);s.position.set(-w/2+.3+k*(w-.6)/6,hgt+.15,2.6);g.add(s)}
+  for(let k=0;k<8;k++)bulb(-w/2+.4+k*(w-.8)/7,hgt-.25,2.6,g);
+  g.position.set(x,0,z);if(face)g.lookAt(0,0,0);scene.add(g);return g}
+const bulbs=[];const bulbGeo=new THREE.SphereGeometry(.09,8,6);const BC=[0xffd36b,0xff7aa8,0xfff3d0,0xffb0c8,0xffffff];
+function bulb(x,y,z,parent){const m=new THREE.Mesh(bulbGeo,new THREE.MeshBasicMaterial({color:pick(BC)}));m.position.set(x,y,z);(parent||scene).add(m);bulbs.push(m);return m}
+for(let i=0;i<18;i++){const a=i/18*TAU+.1;if(Math.abs(a-Math.atan2(-46,26))<.15)continue;house(Math.cos(a)*R(36,39),Math.sin(a)*R(36,39),R(5.5,7),R(7,10),i)}
+
+/* castle on a hill + ferris wheel */
+{const hill=new THREE.Mesh(new THREE.SphereGeometry(34,24,12),mat(0xeef0ff));hill.scale.y=.42;hill.position.set(-18,-4,-100);scene.add(hill);
+ for(let i=0;i<26;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(1.3,4,8),mat(0x3f6a6a));t.position.set(-18+R(-30,30),R(2,8),-100+R(5,26));scene.add(t);const c=new THREE.Mesh(new THREE.ConeGeometry(1,1.6,8),mat(0xffffff));c.position.set(t.position.x,t.position.y+1.4,t.position.z);scene.add(c)}
+ const C=[[-26,9],[-21,13],[-16,17],[-11,13],[-6,9],[-18,21],[-14,22]];
+ C.forEach(([x,h])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.8,h,14),mat(0xfbeef4,0x4a2a4a));c.position.set(x,9+h/2,-96);scene.add(c);
+  const p=new THREE.Mesh(new THREE.ConeGeometry(2.2,4.5,14),mat(0x9a7ad0,0x1a0a30));p.position.set(x,9+h+2.2,-96);scene.add(p);
+  for(let k=0;k<3;k++){const w=new THREE.Mesh(new THREE.PlaneGeometry(.6,1),glow(0xffd38a));w.position.set(x+(k-1)*.7,9+h*.4+k%2*2,-94.15);scene.add(w)}})}
+const ferris=new THREE.Group();ferris.position.set(26,15,-46);scene.add(ferris);
+const wheel=new THREE.Group();ferris.add(wheel);const gond=[];
+{const rim=new THREE.Mesh(new THREE.TorusGeometry(10,.25,8,60),glow(0xff9ec0));wheel.add(rim);const rim2=new THREE.Mesh(new THREE.TorusGeometry(9.3,.12,6,60),mat(0xffffff));wheel.add(rim2);
+ for(let i=0;i<16;i++){const a=i/16*TAU;const sp=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,10,5),mat(0xffe3ee));sp.position.set(Math.cos(a)*5,Math.sin(a)*5,0);sp.rotation.z=a+Math.PI/2;wheel.add(sp);
+  const b=new THREE.Mesh(bulbGeo,glow(0xfff1c8));b.scale.setScalar(2.2);b.position.set(Math.cos(a)*10,Math.sin(a)*10,0);wheel.add(b);
+  if(i%2===0){const gd=new THREE.Mesh(new THREE.BoxGeometry(1.3,1.2,1.1),mat(pick([0xffb0c8,0xffe08a,0xf6d3ff]),0x40202a));gd.userData.a=a;ferris.add(gd);gond.push(gd)}}
+ const hub=new THREE.Mesh(new THREE.TorusGeometry(1.4,.4,8,20),glow(0xff7aa8));wheel.add(hub);
+ [-1,1].forEach(s=>{const lg=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,17,8),mat(0xf3d2de));lg.position.set(s*4.5,-7.5,-1);lg.rotation.z=s*.28;ferris.add(lg)})}
+
+/* lamp posts + bunting */
+const lamps=[];
+for(let i=0;i<10;i++){const a=i/10*TAU+.3,r=20.5;const x=Math.cos(a)*r,z=Math.sin(a)*r;const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,3.6,8),mat(0x2e2a3a));p.position.set(x,1.8,z);scene.add(p);
+  const l=new THREE.Mesh(new THREE.BoxGeometry(.5,.62,.5),glow(0xffd98a));l.position.set(x,3.85,z);scene.add(l);const cp=new THREE.Mesh(new THREE.ConeGeometry(.42,.35,4),mat(0x2e2a3a));cp.rotation.y=Math.PI/4;cp.position.set(x,4.32,z);scene.add(cp);
+  const sn=new THREE.Mesh(mound,mat(0xffffff));sn.scale.set(.38,.14,.38);sn.position.set(x,4.48,z);scene.add(sn);
+  const bw=bow(0xd62f55,.55);bw.position.set(x,3.2,z);bw.lookAt(0,3.2,0);scene.add(bw);lamps.push(V(x,4.1,z))}
+function bow(col,s=1){const g=new THREE.Group();const m=mat(col);[-1,1].forEach(k=>{const l=new THREE.Mesh(mound,m);l.scale.set(.32*s,.22*s,.1*s);l.position.x=k*.27*s;l.rotation.z=k*.35;g.add(l);
+  const t=new THREE.Mesh(mound,m);t.scale.set(.07*s,.25*s,.05*s);t.position.set(k*.1*s,-.25*s,0);t.rotation.z=k*.3;g.add(t)});const c=new THREE.Mesh(mound,m);c.scale.setScalar(.1*s);g.add(c);return g}
+{const tri=new THREE.BufferGeometry();tri.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-.28,0,0,.28,0,0,0,-.5,0]),3));tri.computeVertexNormals();
+ const FM=[0xff8fb3,0xfff1e0,0xd62f55,0xf3c35b].map(c=>new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));
+ for(let i=0;i<lamps.length;i+=2){const a=lamps[i],b=lamps[(i+1)%lamps.length];for(let k=1;k<12;k++){const t=k/12;const f=new THREE.Mesh(tri,FM[k%4]);f.position.lerpVectors(a,b,t);f.position.y-=Math.sin(t*Math.PI)*1.1;f.lookAt(0,f.position.y,0);scene.add(f)}}}
+
+/* ---------- Christmas tree ---------- */
+const tree=new THREE.Group();scene.add(tree);const treeSurf=[],treeGreen=[],treeSnowM=[];
+const LAY=[[3.5,3.4,2.5],[2.8,3,4.2],[2,2.6,5.7],[1.2,1.8,6.9]];
+{const tr=new THREE.Mesh(new THREE.CylinderGeometry(.45,.6,1.2,10),mat(0x6b4226));tr.position.y=.6;tree.add(tr);
+ LAY.forEach(([r,h,y])=>{const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,28),mat(0x2f7a52,0x061a0e));c.position.y=y;tree.add(c);treeGreen.push(c);treeSurf.push(c);
+  for(let k=0;k<14;k++){const a=k/14*TAU;const s=new THREE.Mesh(mound,mat(0xffffff));s.scale.set(.42,.18,.42);s.position.set(Math.cos(a)*r*.92,y-h/2+.12,Math.sin(a)*r*.92);tree.add(s);treeSnowM.push(s);treeSurf.push(s)}
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(r*.6,h*.35,20),mat(0xffffff));cap.position.y=y+h*.33;tree.add(cap);treeSnowM.push(cap);treeSurf.push(cap)});
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(3.8,4,.35,24),mat(0xffd6e2));base.position.y=.17;tree.add(base);
+}
+function envR(h){let m=0;LAY.forEach(([r,ht,y])=>{const top=y+ht/2,bot=y-ht/2;if(h>=bot&&h<=top)m=Math.max(m,r*(top-h)/ht)});return m||.3}
+function gift(s,col){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(s*2,s*2,s*2),mat(col||pick([0xe0456f,0xffc2d4,0xf3c35b,0xd62f55,0xfff1e0])));g.add(b);
+  const r1=new THREE.Mesh(new THREE.BoxGeometry(s*2.04,s*2.04,s*.4),mat(0xffffff));g.add(r1);const r2=r1.clone();r2.rotation.y=Math.PI/2;g.add(r2);const bw=bow(0xd62f55,s*1.4);bw.position.y=s*1.1;g.add(bw);return g}
+/* ===== decorations core ===== */
+var studio=false,acct=null;
+const decoG=new THREE.Group();tree.add(decoG);let decos=[];
+const GLIT=canvasTex(64,64,(x,w,h)=>{x.fillStyle='#aaa';x.fillRect(0,0,w,h);for(let i=0;i<600;i++){const v=R(140,255)|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(R(0,w),R(0,h),2,2)}});
+const DMC={};
+function dmat(c,f){const k=c+'|'+f;if(DMC[k])return DMC[k];const C=new THREE.Color(c);let m;
+  if(f==='matte')m=new THREE.MeshLambertMaterial({color:c});
+  else if(f==='glitter')m=new THREE.MeshPhongMaterial({color:c,shininess:140,specular:0xffffff,map:GLIT,emissive:C.clone().multiplyScalar(.18)});
+  else if(f==='glow')m=new THREE.MeshBasicMaterial({color:c});
+  else m=new THREE.MeshPhongMaterial({color:c,shininess:100,specular:0xffffff,emissive:C.clone().multiplyScalar(.1)});
+  return DMC[k]=m}
+const PT={};
+function planeTex(k){if(PT[k])return PT[k];return PT[k]=canvasTex(128,128,(x)=>{x.translate(64,64);x.lineCap='round';
+  if(k==='ginger'){x.fillStyle='#b9733f';x.beginPath();x.arc(0,-34,18,0,TAU);x.fill();rr(x,-20,-18,40,46,14);x.fill();x.lineWidth=16;x.strokeStyle='#b9733f';x.beginPath();x.moveTo(-14,-8);x.lineTo(-38,6);x.moveTo(14,-8);x.lineTo(38,6);x.moveTo(-10,24);x.lineTo(-20,52);x.moveTo(10,24);x.lineTo(20,52);x.stroke();
+    x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(0,-31,8,.3,Math.PI-.3);x.stroke();x.fillStyle='#fff';[[-7,-39],[7,-39]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,3,0,TAU);x.fill()});x.fillStyle='#d62f55';[-4,9].forEach(b=>{x.beginPath();x.arc(0,b,4,0,TAU);x.fill()});
+    x.strokeStyle='#fff';[[-30,0],[30,0],[-17,44],[17,44]].forEach(([a,b])=>{x.beginPath();x.moveTo(a-4,b-3);x.lineTo(a+4,b+3);x.stroke()})}
+  if(k==='flake'){x.strokeStyle='#fff';x.lineWidth=7;for(let i=0;i<6;i++){x.save();x.rotate(i*TAU/6);x.beginPath();x.moveTo(0,0);x.lineTo(0,-56);x.moveTo(0,-32);x.lineTo(-15,-46);x.moveTo(0,-32);x.lineTo(15,-46);x.moveTo(0,-16);x.lineTo(-9,-25);x.moveTo(0,-16);x.lineTo(9,-25);x.stroke();x.restore()}}
+  if(k==='heart'){x.fillStyle='#fff';x.beginPath();x.moveTo(0,48);x.bezierCurveTo(-74,-4,-36,-60,0,-26);x.bezierCurveTo(36,-60,74,-4,0,48);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(-22,-18,8,12,-.6,0,TAU);x.fill()}
+  if(k==='lolli'){x.fillStyle='#fff';x.fillRect(-4,20,8,44);for(let i=0;i<5;i++){x.fillStyle=i%2?'#fff':'#ff5a8c';x.beginPath();x.arc(0,-12,44-i*9,0,TAU);x.fill()}x.strokeStyle='#7cd0ff';x.lineWidth=6;x.beginPath();for(let a=0;a<12;a+=.15){const r=a*3.5;x.lineTo(Math.cos(a)*r,-12+Math.sin(a)*r)}x.stroke()}})}
+const PM={};
+function planeMat(k,tint,glowy){const key=k+tint+(glowy?'g':'');if(PM[key])return PM[key];const o={map:planeTex(k),transparent:true,alphaTest:.35,side:THREE.DoubleSide,color:tint};return PM[key]=glowy?new THREE.MeshBasicMaterial(o):new THREE.MeshLambertMaterial(o)}
+const CM={};
+function caneMat(c){if(CM[c])return CM[c];const hex='#'+c.toString(16).padStart(6,'0');const t=canvasTex(32,128,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle=hex;for(let i=-2;i<10;i++){x.beginPath();x.moveTo(0,i*16);x.lineTo(w,i*16+12);x.lineTo(w,i*16+20);x.lineTo(0,i*16+8);x.fill()}});return CM[c]=new THREE.MeshPhongMaterial({map:t,shininess:90})}
+const BALLG=new THREE.SphereGeometry(.2,22,16),CAPG=new THREE.CylinderGeometry(.05,.05,.07,10),STARG=new THREE.OctahedronGeometry(.22),PLANEG=new THREE.PlaneGeometry(.5,.5),
+  CANEST=new THREE.CylinderGeometry(.035,.035,.42,8),CANEHK=new THREE.TorusGeometry(.08,.035,8,16,Math.PI),
+  BELLG=new THREE.LatheGeometry([[.17,-.12],[.15,-.09],[.12,-.03],[.1,.04],[.09,.1],[.06,.15],[.001,.17]].map(([a,b])=>new THREE.Vector2(a,b)),20);
+function makeDeco(d){const s=d.s||1;let o;
+  if(d.k==='ball'){o=new THREE.Group();const b=new THREE.Mesh(BALLG,dmat(d.c,d.f||'gloss'));o.add(b);const cap=new THREE.Mesh(CAPG,dmat(0xf3c35b,'gloss'));cap.position.y=.2;o.add(cap);o.scale.setScalar(s)}
+  else if(d.k==='bow')o=bow(d.c,.75*s);
+  else if(d.k==='star'){o=new THREE.Mesh(STARG,dmat(d.c,'glow'));o.scale.set(s,s*1.25,s*.45)}
+  else if(d.k==='bell'){o=new THREE.Group();o.add(new THREE.Mesh(BELLG,dmat(d.c,d.f==='matte'?'matte':'gloss')));const cl=new THREE.Mesh(BALLG,dmat(0xf3c35b,'gloss'));cl.scale.setScalar(.25);cl.position.y=-.13;o.add(cl);const rb=bow(0xd62f55,.32);rb.position.set(0,.17,.04);o.add(rb);o.scale.setScalar(s)}
+  else if(d.k==='cane'){o=new THREE.Group();const m=caneMat(d.c);const st=new THREE.Mesh(CANEST,m);st.position.y=-.06;o.add(st);const hk=new THREE.Mesh(CANEHK,m);hk.position.set(.08,.15,0);o.add(hk);o.scale.setScalar(s)}
+  else if(d.k==='gift')o=gift(.26*s,d.c);
+  else{const tint=(d.k==='ginger'||d.k==='lolli')?0xffffff:d.c;o=new THREE.Mesh(PLANEG,planeMat(d.k,tint,d.k==='flake'||d.f==='glow'));o.scale.setScalar(s)}
+  o.position.fromArray(d.p);if(d.k==='gift')o.rotation.y=d.r||0;else o.lookAt(d.p[0]*3,d.p[1],d.p[2]*3);
+  o.userData.d=d;return o}
+function addDeco(d,anim=true){const o=makeDeco(d);decoG.add(o);decos.push(o);
+  if(anim){const sc=o.scale.clone();o.scale.multiplyScalar(.01);tweens.push({t:0,d:.45,f:k=>{const e=k<1?k*(1+Math.sin(k*Math.PI)*.35):1;o.scale.copy(sc).multiplyScalar(Math.max(.01,e))}})}
+  if(decos.length>360)decoG.remove(decos.shift());updDecoCount();return o}
+function removeDeco(o){decoG.remove(o);decos.splice(decos.indexOf(o),1);updDecoCount()}
+function clearDecos(){decos.forEach(o=>decoG.remove(o));decos=[];updDecoCount()}
+function updDecoCount(){const e=document.getElementById('stCount');if(e)e.textContent=decos.length+' ชิ้น'}
+/* tree look, lights, garland, topper */
+const TS={tree:'classic',snow:true,topper:'star',topC:0xffe066,lights:{on:true,pal:'warm',fx:'twinkle',turns:7,n:160},gar:{style:'beads',c:0xffffff,turns:4},theme:'pink'};
+const TREEC={classic:[0x2f7a52,'เขียวคลาสสิก'],flocked:[0x7fae95,'เขียวโรยหิมะ'],pink:[0xf2a0bc,'ชมพูพาสเทล'],mint:[0x9fdcc4,'มิ้นต์'],white:[0xeef1ff,'ขาวหิมะ'],navy:[0x2a3a6a,'น้ำเงินราตรี'],gold:[0xd9b45a,'ทองหรูหรา']};
+function applyTreeColor(){const c=TREEC[TS.tree][0];const m=new THREE.MeshLambertMaterial({color:c,emissive:new THREE.Color(c).multiplyScalar(.1)});treeGreen.forEach(g=>g.material=m);treeSnowM.forEach(g=>g.visible=TS.snow)}
+const PAL={warm:[0xffc861,0xffe2a0],multi:[0xff5a6e,0xffd36b,0x7cf0a8,0x7fc8ff,0xff8fd0],pink:[0xff7aa8,0xffd6e6,0xffffff],ice:[0x9fd8ff,0xffffff,0x6aa8ff],gold:[0xffd36b,0xfff1c2,0xffb347]};
+const lightG=new THREE.Group();tree.add(lightG);let lbs=[];const LBG=new THREE.SphereGeometry(.075,8,6);
+function buildLights(){lightG.clear();lbs=[];const L=TS.lights;if(!L.on)return;const p=PAL[L.pal]||PAL.warm;
+  for(let i=0;i<L.n;i++){const t=i/L.n,h=1.05+t*6.5,a=t*L.turns*TAU,r=envR(h)+.06;const c=p[i%p.length];const m=new THREE.Mesh(LBG,new THREE.MeshBasicMaterial({color:c}));m.position.set(Math.cos(a)*r,h,Math.sin(a)*r);m.userData.base=new THREE.Color(c);lightG.add(m);lbs.push(m)}}
+function lightsFx(t){const fx=TS.lights.fx,n=lbs.length;for(let i=0;i<n;i++){const m=lbs[i],b=m.userData.base;let k=1;
+  if(fx==='rainbow'){m.material.color.setHSL(((i/n)*3+t*.25)%1,1,.62);continue}
+  if(fx==='twinkle')k=.55+.45*Math.max(0,Math.sin(t*2.6+i*1.7));else if(fx==='chase')k=(((i-t*16)%9)+9)%9<3?1:.5;else if(fx==='breathe')k=.5+.5*(.5+.5*Math.sin(t*2));else if(fx==='wave')k=.45+.55*(.5+.5*Math.sin(t*4-m.position.y*1.6));
+  m.material.color.setRGB(b.r*k,b.g*k,b.b*k)}}
+const garG=new THREE.Group();tree.add(garG);
+function buildGarland(){garG.clear();const g=TS.gar;if(g.style==='none')return;const pts=[],N=280;
+  for(let i=0;i<=N;i++){const t=i/N,h=1.3+t*5.9,a=t*g.turns*TAU+1.3,r=envR(h)+.12;pts.push(V(Math.cos(a)*r,h,Math.sin(a)*r))}
+  if(g.style==='beads'){const bg=new THREE.SphereGeometry(.055,10,8),m=dmat(g.c,'gloss');pts.forEach(p=>{const s=new THREE.Mesh(bg,m);s.position.copy(p);garG.add(s)})}
+  else{const tin=g.style==='tinsel';const m=tin?new THREE.MeshPhongMaterial({color:g.c,shininess:160,specular:0xffffff,map:GLIT,emissive:new THREE.Color(g.c).multiplyScalar(.2)}):dmat(g.c,'gloss');
+    garG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),600,tin?.065:.1,tin?7:5,false),m))}}
+const topG=new THREE.Group();topG.position.y=8.25;tree.add(topG);
+function buildTopper(){topG.clear();const k=TS.topper,c=TS.topC;let o;
+  if(k==='star'){o=new THREE.Mesh(new THREE.OctahedronGeometry(.72),dmat(c,'glow'));o.scale.set(1,1.25,.45)}
+  else if(k==='bow'){o=bow(c,2.3);o.position.y=-.1}
+  else if(k==='heart'){o=new THREE.Mesh(PLANEG,planeMat('heart',c,true));o.scale.setScalar(3.1)}
+  else if(k==='flake'){o=new THREE.Mesh(PLANEG,planeMat('flake',c,true));o.scale.setScalar(3.4)}
+  else{o=makeBody({gender:'f',skin:0xffe6d6,hair:0xe6c9a0,costume:'angel',happy:true});o.scale.setScalar(.6);o.position.y=-.75}
+  topG.add(o);const halo=label('★',{bg:null,fg:'rgba(255,240,170,.45)',px:120,h:3.2});topG.add(halo);topG.userData.spin=(k==='star'||k==='flake'||k==='heart')?o:(k==='angel'?o:null)}
+const THEMES={
+  pink:{n:'Pink Kawaii',tree:'flocked',snow:true,top:['bow',0xf06a95],l:{pal:'pink',fx:'twinkle'},g:{style:'beads',c:0xffffff},cols:[0xff8fb3,0xffffff,0xf06a95,0xffd6e6,0xf3c35b],items:['ball','ball','ball','bow','heart','ball','star']},
+  classic:{n:'คลาสสิกแดงทอง',tree:'classic',snow:true,top:['star',0xffd84a],l:{pal:'warm',fx:'twinkle'},g:{style:'tinsel',c:0xf3c35b},cols:[0xd62f45,0xf3c35b,0xb81f3a,0xffe9a8],items:['ball','ball','bow','cane','bell','ball','star']},
+  winter:{n:'Winter Wonderland',tree:'white',snow:true,top:['flake',0xbfe6ff],l:{pal:'ice',fx:'wave'},g:{style:'beads',c:0xdfe9ff},cols:[0xbfe6ff,0xffffff,0x9ab8e8,0xd8d8e8],items:['ball','ball','flake','ball','star','bell']},
+  candy:{n:'Candy Land',tree:'mint',snow:false,top:['heart',0xff6f9b],l:{pal:'multi',fx:'rainbow'},g:{style:'ribbon',c:0xff8fb3},cols:[0xff5a6e,0xffd36b,0x7cf0a8,0x7fc8ff,0xff8fd0,0xffffff],items:['ball','lolli','cane','ginger','ball','bow','star']},
+  royal:{n:'Royal Navy Gold',tree:'navy',snow:false,top:['star',0xffd84a],l:{pal:'gold',fx:'breathe'},g:{style:'tinsel',c:0xf3c35b},cols:[0xf3c35b,0xffffff,0xd9b45a,0x9ab8e8],items:['ball','ball','bell','star','bow','flake']},
+  angel:{n:'Angel White Gold',tree:'white',snow:true,top:['angel',0xffffff],l:{pal:'gold',fx:'twinkle'},g:{style:'tinsel',c:0xf3c35b},cols:[0xffffff,0xf3c35b,0xffe9a8,0xffd6e6],items:['ball','ball','bow','star','bell','heart']}};
+function autoFill(k,n){const T=THEMES[k];for(let i=0;i<n;i++){const h=1.2+(i/n)*5.8+R(-.15,.15),a=i*2.39996+R(-.12,.12),r=envR(h)+.12;const it=pick(T.items);
+  addDeco({k:it,c:pick(T.cols),s:+(R(.85,1.25)*(h>5.6?.8:1)).toFixed(2),f:it==='ball'?pick(['gloss','gloss','glitter','matte']):'gloss',p:[+(Math.cos(a)*r).toFixed(3),+h.toFixed(3),+(Math.sin(a)*r).toFixed(3)]},false)}}
+function autoGifts(k,n=10){const T=THEMES[k];for(let i=0;i<n;i++){const a=R(0,TAU),r=R(2.2,3.5),s=+R(.8,1.5).toFixed(2);addDeco({k:'gift',c:pick(T.cols),s,r:+R(0,3).toFixed(2),p:[+(Math.cos(a)*r).toFixed(3),+(.35+.26*s).toFixed(3),+(Math.sin(a)*r).toFixed(3)]},false)}}
+function rebuildTree(){applyTreeColor();buildLights();buildGarland();buildTopper()}
+function applyTheme(k,quiet,keep){const T=THEMES[k];if(!quiet)snapUndo();TS.theme=k;TS.tree=T.tree;TS.snow=T.snow;TS.topper=T.top[0];TS.topC=T.top[1];Object.assign(TS.lights,T.l,{on:true});Object.assign(TS.gar,T.g);rebuildTree();
+  if(!keep){clearDecos();autoFill(k,85);autoGifts(k)}if(!quiet){toast(`🎄 ธีม ${T.n}`);sfx(1046)}syncStudio()}
+let undoStack=[];
+function serialize(){return{TS:JSON.parse(JSON.stringify(TS)),D:decos.map(o=>o.userData.d)}}
+function snapUndo(){undoStack.push(JSON.stringify(serialize()));if(undoStack.length>40)undoStack.shift()}
+function restoreTree(S){const t=S.TS;Object.assign(TS,t);TS.lights=Object.assign({},t.lights);TS.gar=Object.assign({},t.gar);rebuildTree();clearDecos();S.D.forEach(d=>addDeco(d,false));syncStudio()}
+function treeKey(){return acct?'xmasTree1:'+acct:'xmasTree1'}
+function saveTree(quiet){try{localStorage.setItem(treeKey(),JSON.stringify(serialize()));if(!quiet)toast('💾 บันทึกแบบต้นไม้แล้ว')}catch(e){if(!quiet)toast('บันทึกไม่ได้ในเบราว์เซอร์นี้')}}
+function loadTree(quiet){try{const v=localStorage.getItem(treeKey());if(!v){if(!quiet)toast('ยังไม่มีแบบที่บันทึกไว้');return false}if(!quiet)snapUndo();restoreTree(JSON.parse(v));if(!quiet)toast('📂 โหลดแบบต้นไม้แล้ว');return true}catch(e){return false}}
+function addOrnament(a){const h=R(1.3,6.8),r=envR(h)+.12,T=THEMES[TS.theme]||THEMES.pink;addDeco({k:pick(['ball','ball','ball','bow','star','bell','heart']),c:pick(T.cols),s:+R(.9,1.2).toFixed(2),f:pick(['gloss','glitter']),p:[+(Math.cos(a)*r).toFixed(3),+h.toFixed(3),+(Math.sin(a)*r).toFixed(3)]})}
+const wishCards=[];
+function addWishCard(text,a){const s=label(text.length>16?text.slice(0,15)+'…':text,{bg:'rgba(255,246,249,.96)',fg:'#b9284a',px:34,h:.32,ring:'#f4b9cc'});const h=R(1.8,6),r=envR(h)+.28;
+  s.position.set(Math.cos(a)*r,h,Math.sin(a)*r);tree.add(s);wishCards.push(s);if(wishCards.length>30)kill(wishCards.shift())}
+
+/* ---------- market stalls ---------- */
+const stripe=(c1,c2)=>canvasTex(128,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?c1:c2;x.fillRect(i*16,0,16,h)}x.fillStyle=c1;for(let i=0;i<8;i++){x.beginPath();x.arc(i*16+8,h-6,8,0,Math.PI);x.fill()}});
+const SPOTS={};
+function stall(key,name,x,z,c1,c2,goods){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=Math.atan2(-x,-z);scene.add(g);
+  const ct=new THREE.Mesh(new THREE.BoxGeometry(3.8,1.1,1.4),mat(0x9a6438));ct.position.y=.55;g.add(ct);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(4,.12,1.6),mat(0xf6e3cf));top.position.y=1.14;g.add(top);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(3.8,2.6,.2),mat(0x7b4a2a));back.position.set(0,1.3,-.8);g.add(back);
+  [[-1.8,.6],[1.8,.6],[-1.8,-.8],[1.8,-.8]].forEach(([a,b])=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,2.8,8),mat(0x6b4226));p.position.set(a,1.4,b);g.add(p)});
+  const aw=new THREE.Mesh(new THREE.BoxGeometry(4.4,.14,2.4),new THREE.MeshLambertMaterial({map:stripe(c1,c2)}));aw.position.set(0,2.85,-.05);aw.rotation.x=.2;g.add(aw);
+  const fr=new THREE.Mesh(new THREE.PlaneGeometry(4.4,.45),new THREE.MeshLambertMaterial({map:stripe(c1,c2),side:THREE.DoubleSide,transparent:true}));fr.position.set(0,2.52,1.18);g.add(fr);
+  for(let k=0;k<9;k++){const s=new THREE.Mesh(mound,mat(0xffffff));s.scale.set(.45,.22,.5);s.position.set(-2+k*.5,3.05,-.15+R(-.3,.3));g.add(s)}
+  const lb=label(name,{bg:'rgba(122,72,46,.97)',fg:'#fff1d6',px:46,h:.62,ring:'#f3c35b'});lb.position.set(0,3.6,.2);g.add(lb);
+  for(let i=0;i<7;i++){const gd=new THREE.Mesh(i%2?new THREE.CylinderGeometry(.14,.12,.3,10):new THREE.SphereGeometry(.17,10,8),mat(pick(goods)));gd.position.set(-1.5+i*.5,1.36,.1);g.add(gd)}
+  for(let i=0;i<10;i++)bulb(-2+i*.44,2.32,1.2,g);
+  const bw=bow(0xd62f55,.9);bw.position.set(0,2.9,1.25);g.add(bw);
+  g.updateMatrixWorld();SPOTS[key]=V(0,0,2.1).applyMatrix4(g.matrixWorld);
+  const lp=V(0,2.2,1.4).applyMatrix4(g.matrixWorld);warm(lp.x,lp.y,lp.z,.9,9);return g}
+stall('cocoa','Hot Cocoa',-11,-5,'#d23c62','#fff6ef',[0x7a4428,0xffffff,0xd62f55]);
+stall('pastry','Cocoa & Bakery',-11,6,'#f08aac','#fff6ef',[0xe0a060,0xb5652e,0xff8ab0]);
+stall('gift','Gift Shop',11,-5,'#d23c62','#fff6ef',[0xd62f55,0xf3c35b,0xffc2d4,0x2f7a52]);
+stall('cookie','Gingerbread',11,6,'#f08aac','#fff6ef',[0xc98448,0xffffff,0xb06a35]);
+stall('snack','Popcorn & Drinks',20,-4,'#e8a93a','#fff6ef',[0xf08a3c,0x86bd5e,0xd62f55,0xfff3c2]);
+
+/* ---------- fashion stage ---------- */
+{const p=new THREE.Mesh(new THREE.BoxGeometry(9,.6,4),mat(0xe9a2bb));p.position.set(0,.3,-17);scene.add(p);
+ const rw=new THREE.Mesh(new THREE.BoxGeometry(2,.6,6),mat(0xfff1f5));rw.position.set(0,.3,-12);scene.add(rw);
+ const bd=new THREE.Mesh(new THREE.PlaneGeometry(9,4.6),new THREE.MeshLambertMaterial({emissive:0x2a0818,map:canvasTex(512,256,(x,w,h)=>{for(let i=0;i<16;i++){const g=x.createLinearGradient(i*32,0,i*32+32,0);g.addColorStop(0,'#c8396a');g.addColorStop(.5,'#f37aa0');g.addColorStop(1,'#c8396a');x.fillStyle=g;x.fillRect(i*32,0,32,h)}
+  x.fillStyle='#fff';x.font='64px Pacifico, cursive';x.textAlign='center';x.lineWidth=10;x.strokeStyle='#b9284a';x.strokeText('Fashion Show',w/2,90);x.fillText('Fashion Show',w/2,90);x.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<50;i++){x.beginPath();x.arc(R(0,w),R(110,h),R(1.5,4),0,TAU);x.fill()}})}));
+ bd.position.set(0,2.9,-18.95);scene.add(bd);
+ for(let i=0;i<16;i++)bulb(-4.4+i*.58,5.25,-18.9);const bw=bow(0xd62f55,1.6);bw.position.set(0,5.4,-18.8);scene.add(bw)}
+const beam=new THREE.Mesh(new THREE.ConeGeometry(1.6,7,24,1,true),new THREE.MeshBasicMaterial({color:0xfff1f6,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+beam.position.set(0,4.1,-12);beam.visible=false;scene.add(beam);
+const stageLight=warm(0,5,-12,0,12,0xffd6e6);
+function heightAt(x,z){if((Math.abs(x)<4.5&&z>-19&&z<-15)||(Math.abs(x)<1&&z>=-15&&z<-9))return .6;return 0}
+
+/* ---------- pink photobooth ---------- */
+const BOOTH=V(0,0,16);
+{const bg=new THREE.TextureLoader().load('booth.jpg');
+ const back=new THREE.Mesh(new THREE.PlaneGeometry(7.2,4.05),new THREE.MeshBasicMaterial({map:bg}));back.position.set(0,2.35,18.4);back.rotation.y=Math.PI;scene.add(back);
+ const shell=new THREE.Mesh(new THREE.BoxGeometry(8.4,5.2,.3),mat(0xffc9d9));shell.position.set(0,2.6,18.65);scene.add(shell);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(9,.35,3),new THREE.MeshLambertMaterial({map:stripe('#f37aa0','#fff6ef')}));roof.position.set(0,5.3,17.5);roof.rotation.x=-.12;scene.add(roof);
+ for(let k=0;k<12;k++){const s=new THREE.Mesh(mound,mat(0xffffff));s.scale.set(.5,.25,.6);s.position.set(-4.2+k*.76,5.55,17.5+R(-.5,.5));scene.add(s)}
+ const cur=mat(0xf06a95);[-1,1].forEach(s=>{for(let k=0;k<4;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,4.6,8),cur);c.position.set(s*(3.6-k*.28),2.4,17.9-k*.05);scene.add(c)}
+  const tie=new THREE.Mesh(new THREE.TorusGeometry(.5,.08,6,16),glow(0xf3c35b));tie.rotation.x=Math.PI/2;tie.position.set(s*3.3,2.2,17.8);scene.add(tie)});
+ for(let k=0;k<22;k++)bulb(-4.1+k*.39,5.02,17.1);
+ const sg=label('Photobooth ♥',{bg:'rgba(255,246,249,.98)',fg:'#c8396a',px:52,h:.85,ring:'#f3c35b',font:'Pacifico'});sg.position.set(0,6.3,17.3);scene.add(sg);
+ const easel=new THREE.Group();const brd=new THREE.Mesh(new THREE.BoxGeometry(1.3,2,.08),new THREE.MeshLambertMaterial({map:canvasTex(128,200,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#ffd6e2';for(let i=0;i<3;i++){rr(x,14,10+i*62,100,54,6);x.fill()}x.fillStyle='#c8396a';x.font='28px Pacifico';x.textAlign='center';for(let i=0;i<3;i++)x.fillText('♥',64,46+i*62)})}));
+ brd.position.y=1.5;brd.rotation.x=-.1;easel.add(brd);[-.45,.45].forEach(x=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.6,5),mat(0x9a6438));l.position.set(x,1.1,-.1);easel.add(l)});
+ easel.position.set(5.4,0,15.6);easel.rotation.y=Math.PI*.85;scene.add(easel);
+ [[-4.8,.4,15.8],[-5.4,.3,16.6],[4.6,.3,17.2]].forEach(([x,s,z])=>{const g=gift(s);g.position.set(x,s,z);g.rotation.y=R(0,2);scene.add(g)})}
+const photoCam=new THREE.PerspectiveCamera(40,1,.1,200);photoCam.position.set(0,2.05,11.3);photoCam.lookAt(0,1.85,16.5);
+
+/* ---------- pond, snow play, carousel, Santa's House, signpost, benches ---------- */
+const POND=V(-17,0,15),SNOWPLAY=V(17,0,15);
+{const ice=new THREE.Mesh(new THREE.CircleGeometry(4.6,40),new THREE.MeshLambertMaterial({color:0xd9eeff,emissive:0x2a3550}));ice.rotation.x=-Math.PI/2;ice.position.set(POND.x,.03,POND.z);scene.add(ice);
+ for(let i=0;i<28;i++){const a=i/28*TAU;if(a>1.1&&a<1.5)continue;const p=new THREE.Mesh(new THREE.BoxGeometry(.12,.8,.12),mat(0x9a6438));p.position.set(POND.x+Math.cos(a)*5,.4,POND.z+Math.sin(a)*5);scene.add(p);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(1.15,.1,.1),mat(0x9a6438));b.position.set(POND.x+Math.cos(a+.11)*5,.72,POND.z+Math.sin(a+.11)*5);b.rotation.y=-a-.11+Math.PI/2;scene.add(b);bulb(p.position.x,.9,p.position.z)}
+ const s2=label('Snow Play ⛄',{px:40,h:.55,bg:'rgba(255,246,249,.96)',fg:'#c8396a',ring:'#f4b9cc'});s2.position.set(SNOWPLAY.x,2.4,SNOWPLAY.z-4);scene.add(s2)}
+function snowman(x,z,s=1,hatC=0x2a2230){const g=new THREE.Group();[[.72,.72],[.52,1.78],[.4,2.55]].forEach(([r,y])=>{const b=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),mat(0xffffff));b.position.y=y;g.add(b)});
+  const n=new THREE.Mesh(new THREE.ConeGeometry(.08,.38,8),mat(0xff8a2a));n.rotation.x=Math.PI/2;n.position.set(0,2.52,.5);g.add(n);
+  [-.14,.14].forEach(x=>{const e=new THREE.Mesh(G.ball,mat(0x2a2230));e.scale.setScalar(.4);e.position.set(x,2.66,.35);g.add(e);const c=new THREE.Mesh(G.ball,mat(0xff9db5));c.scale.set(.55,.3,.3);c.position.set(x*2,2.48,.3);g.add(c)});
+  const h=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.5,14),mat(hatC));h.position.y=3.08;g.add(h);const br=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.05,16),mat(hatC));br.position.y=2.85;g.add(br);
+  const bd=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.1,14),mat(0xd62f55));bd.position.y=2.92;g.add(bd);
+  const sc=new THREE.Mesh(new THREE.TorusGeometry(.42,.12,8,18),mat(0xd62f55));sc.rotation.x=Math.PI/2;sc.position.y=2.2;g.add(sc);
+  g.position.set(x,0,z);g.scale.setScalar(s);g.lookAt(0,0,0);scene.add(g);return g}
+const builtSnowmen=[];
+
+const carousel=new THREE.Group();carousel.position.set(19,0,-11);scene.add(carousel);const spin=new THREE.Group();carousel.add(spin);
+{const base=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.5,.4,28),mat(0xfff1f5));base.position.y=.2;carousel.add(base);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,4,12),glow(0xffd98a));pole.position.y=2.2;carousel.add(pole);
+ const tent=new THREE.Mesh(new THREE.ConeGeometry(3.9,2.2,16),new THREE.MeshLambertMaterial({map:stripe('#f37aa0','#fff6ef')}));tent.position.y=5.2;carousel.add(tent);
+ const rimc=new THREE.Mesh(new THREE.CylinderGeometry(3.9,3.9,.5,28,1,true),mat(0xf3c35b,0x40300a));rimc.position.y=3.95;carousel.add(rimc);
+ const top=new THREE.Mesh(new THREE.SphereGeometry(.4,12,10),glow(0xffd98a));top.position.y=6.45;carousel.add(top);
+ for(let i=0;i<20;i++){const a=i/20*TAU;bulb(Math.cos(a)*3.95,3.7,Math.sin(a)*3.95,carousel)}
+ for(let i=0;i<6;i++){const a=i/6*TAU;const h=new THREE.Group();const b=new THREE.Mesh(mound,mat(0xffffff));b.scale.set(.32,.3,.65);h.add(b);
+  const hd=new THREE.Mesh(mound,mat(0xffffff));hd.scale.set(.18,.22,.3);hd.position.set(0,.35,.55);h.add(hd);const mn=new THREE.Mesh(mound,mat(pick([0xf37aa0,0xf3c35b])));mn.scale.set(.06,.2,.3);mn.position.set(0,.45,.35);h.add(mn);
+  const sd=new THREE.Mesh(mound,mat(0xd62f55));sd.scale.set(.33,.08,.3);sd.position.y=.28;h.add(sd);
+  const pl=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.6,6),glow(0xf3c35b));pl.position.y=.6;h.add(pl);
+  h.position.set(Math.cos(a)*2.5,1.4,Math.sin(a)*2.5);h.rotation.y=-a;h.userData.a=a;spin.add(h)}}
+
+const santaHouse=house(-20.5,-11.5,7,6.5,1);
+{const sg=label("Santa's House",{bg:'rgba(214,47,85,.97)',fg:'#fff6ef',px:54,h:.95,ring:'#f3c35b',font:'Pacifico'});sg.position.set(0,7.2,2.8);santaHouse.add(sg);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(1.6,2.4,.2),mat(0x8a4a2a));door.position.set(0,1.2,2.55);santaHouse.add(door);
+ const arch=new THREE.Mesh(new THREE.TorusGeometry(1.2,.18,8,20,Math.PI),mat(0x2f7a52));arch.position.set(0,2.3,2.7);santaHouse.add(arch);
+ for(let k=0;k<6;k++){const b=bow(k%2?0xd62f55:0xf06a95,.6);b.position.set(Math.cos(k/5*Math.PI)*1.25,2.3+Math.sin(k/5*Math.PI)*1.25,2.85);santaHouse.add(b)}}
+
+{const sp=new THREE.Group();sp.position.set(6.5,0,11);sp.lookAt(0,0,30);scene.add(sp);
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.13,.15,4.6,8),mat(0x8a5a36));post.position.y=2.3;sp.add(post);
+ const cap=new THREE.Mesh(mound,mat(0xffffff));cap.scale.set(.35,.2,.35);cap.position.y=4.6;sp.add(cap);
+ ['Photobooth 📷','Fashion Show 👑','Ice Skating ⛸','Gift Shop 🎁','Activity 🎄'].forEach((t,i)=>{const l=label(t,{bg:'rgba(245,226,196,.98)',fg:'#7a2e46',px:36,h:.42,ring:'#9a6438'});l.position.set(0,4.1-i*.55,.2);sp.add(l)})}
+
+const BENCHES=[];
+function bench(x,z){const g=new THREE.Group();g.position.set(x,0,z);g.lookAt(0,0,0);scene.add(g);const w=mat(0x9a6438),ir=mat(0x2e2a3a);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(2.4,.12,.7),w);seat.position.y=.55;g.add(seat);
+  const bk=new THREE.Mesh(new THREE.BoxGeometry(2.4,.6,.1),w);bk.position.set(0,.95,-.33);bk.rotation.x=-.15;g.add(bk);
+  [-1.05,1.05].forEach(s=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.1,.55,.6),ir);l.position.set(s,.27,0);g.add(l)});
+  const sn=new THREE.Mesh(mound,mat(0xffffff));sn.scale.set(1.2,.08,.32);sn.position.set(0,1.28,-.36);g.add(sn);
+  const ln=new THREE.Mesh(new THREE.BoxGeometry(.35,.5,.35),glow(0xffd98a));ln.position.set(1.6,.25,.1);g.add(ln);
+  const gf=gift(.22);gf.position.set(-1.55,.22,.1);g.add(gf);
+  g.updateMatrixWorld();BENCHES.push({g,busy:false,seats:[V(-.5,0,.05).applyMatrix4(g.matrixWorld),V(.5,0,.05).applyMatrix4(g.matrixWorld)],front:V(0,0,1.4).applyMatrix4(g.matrixWorld),ry:Math.atan2(-x,-z)})}
+bench(-5.5,9.5);bench(7.5,-8.5);bench(-6,-9.5);
+const CINE=V(25.2,0,1.5),SEATS=[],LOVE=[],TICKET=V(17.5,0,8);
+const screenCv=document.createElement('canvas');screenCv.width=512;screenCv.height=288;const screenTex=new THREE.CanvasTexture(screenCv);
+{const g=new THREE.Group();g.position.copy(CINE);g.rotation.y=-Math.PI/2;scene.add(g);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(8,4.5),new THREE.MeshBasicMaterial({map:screenTex}));scr.position.y=3.7;g.add(scr);
+ const fr=new THREE.Mesh(new THREE.BoxGeometry(8.7,5.2,.25),mat(0xf3c35b,0x302008));fr.position.set(0,3.7,-.16);g.add(fr);
+ [-4.5,4.5].forEach(x=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,6.6,8),mat(0x7a4a2c));p.position.set(x,3.3,-.25);g.add(p)});
+ for(let k=0;k<20;k++)bulb(-4.3+k*.45,6.35,.02,g);
+ for(let k=0;k<9;k++){const sn=new THREE.Mesh(mound,mat(0xffffff));sn.scale.set(.6,.22,.3);sn.position.set(-4+k,6.36,-.16);g.add(sn)}
+ const sg=label('Outdoor Cinema 🎬',{bg:'rgba(214,47,85,.97)',fg:'#fff6ef',px:50,h:.8,ring:'#f3c35b',font:'Pacifico'});sg.position.set(0,7.2,0);g.add(sg);
+ [20.4,18.3].forEach(sx=>[-.6,.8,2.2,3.6].forEach(sz=>{const st=new THREE.Group();st.position.set(sx,0,sz);st.rotation.y=Math.PI/2;
+   const cu=new THREE.Mesh(new THREE.BoxGeometry(.95,.38,.8),mat(0xd62f55));cu.position.y=.3;st.add(cu);
+   const bk=new THREE.Mesh(new THREE.BoxGeometry(.95,.85,.16),mat(0xb81f3a));bk.position.set(0,.72,-.42);st.add(bk);
+   const sn=new THREE.Mesh(mound,mat(0xffffff));sn.scale.set(.45,.08,.1);sn.position.set(0,1.16,-.42);st.add(sn);
+   scene.add(st);SEATS.push({p:V(sx,0,sz),busy:false,cine:true})}));
+ [.2,2.8].forEach(lz=>{const so=new THREE.Group();so.position.set(16.1,0,lz);so.rotation.y=Math.PI/2;scene.add(so);const pk=mat(0xf37aa0),pk2=mat(0xffc2d4);
+   const base=new THREE.Mesh(new THREE.BoxGeometry(2.2,.42,.9),pk);base.position.y=.3;so.add(base);
+   const bk=new THREE.Mesh(new THREE.BoxGeometry(2.2,.95,.2),pk);bk.position.set(0,.8,-.45);so.add(bk);
+   [-1.15,1.15].forEach(x=>{const a=new THREE.Mesh(new THREE.BoxGeometry(.22,.6,.9),pk);a.position.set(x,.48,0);so.add(a)});
+   [-.5,.5].forEach(x=>{const c=new THREE.Mesh(mound,pk2);c.scale.set(.42,.12,.38);c.position.set(x,.54,.02);so.add(c)});
+   const ht=label('♥',{bg:null,fg:'#ffffff',px:90,h:.55});ht.position.set(0,.95,-.3);so.add(ht);
+   const bl=new THREE.Mesh(new THREE.BoxGeometry(1.1,.05,.6),new THREE.MeshLambertMaterial({map:canvasTex(32,32,(x)=>{x.fillStyle='#c8283c';x.fillRect(0,0,32,32);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(0,12,32,4);x.fillRect(12,0,4,32)})}));bl.position.set(.55,.58,.1);bl.rotation.z=.05;so.add(bl);
+   const pair=[{p:V(16.1,0,lz-.5),busy:false,cine:true,love:true},{p:V(16.1,0,lz+.5),busy:false,cine:true,love:true}];LOVE.push(pair);SEATS.push(...pair)});
+ const tb=new THREE.Group();tb.position.copy(TICKET);tb.lookAt(0,0,0);scene.add(tb);
+ const bx=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.2,1.4),mat(0xffc9d9));bx.position.y=1.1;tb.add(bx);
+ const win=new THREE.Mesh(new THREE.PlaneGeometry(1,.7),glow(0xffe9a8));win.position.set(0,1.45,.71);tb.add(win);
+ const rf=new THREE.Mesh(new THREE.ConeGeometry(1.45,.9,4),mat(0xd7577e));rf.rotation.y=Math.PI/4;rf.position.y=2.65;tb.add(rf);
+ const rs=new THREE.Mesh(mound,mat(0xffffff));rs.scale.set(.8,.3,.8);rs.position.y=2.95;tb.add(rs);
+ const tl=label('Tickets 🎟',{bg:'rgba(255,246,249,.98)',fg:'#c8396a',px:44,h:.5,ring:'#f3c35b'});tl.position.set(0,3.5,.4);tb.add(tl);
+ tb.updateMatrixWorld();TICKET.spot=V(0,0,1.5).applyMatrix4(tb.matrixWorld)}
+function sky(x,w,h,c1,c2){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,w,h)}
+function flakes(x,w,h,t){x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<70;i++)x.fillRect((i*97+t*12)%w,(i*53+t*(28+i%5*8))%h,2.5,2.5)}
+function hills(x,w,h,y=212,off=0,col='#f4f0ff'){x.fillStyle=col;x.beginPath();x.moveTo(0,h);for(let i=0;i<=w;i+=16)x.lineTo(i,y+Math.sin((i+off)*.02+1)*16);x.lineTo(w,h);x.fill()}
+function stars(x,w,t){x.fillStyle='#fff';for(let i=0;i<40;i++){x.globalAlpha=.5+.5*Math.sin(t*3+i);x.fillRect((i*131)%w,(i*71)%150,2,2)}x.globalAlpha=1}
+function smn(x,cx,cy,s,ang=0,hat='#2a2230'){x.save();x.translate(cx,cy);x.rotate(ang);x.scale(s,s);x.fillStyle='#fff';[[0,0,22],[0,-30,16],[0,-54,12]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,TAU);x.fill()});
+  x.fillStyle=hat;x.fillRect(-10,-78,20,13);x.fillRect(-15,-66,30,3);x.fillStyle='#d62f55';x.fillRect(-14,-44,28,5);x.fillStyle='#ff8a2a';x.beginPath();x.moveTo(0,-54);x.lineTo(14,-52);x.lineTo(0,-50);x.fill();x.fillStyle='#2a2230';x.fillRect(-6,-60,3,3);x.fillRect(3,-60,3,3);x.restore()}
+function ttl(x,w,txt,y=40,c='#ffe3ee',st='#b9284a'){x.font='30px Pacifico, cursive';x.textAlign='center';x.lineWidth=6;x.strokeStyle=st;x.strokeText(txt,w/2,y);x.fillStyle=c;x.fillText(txt,w/2,y)}
+const MOVIES=[
+ {n:'Santa\'s Sleigh Night',th:'เลื่อนซานต้าคืนคริสต์มาส',k:['ซานต้า','เลื่อน','santa'],emo:['😮','❤️','👏'],draw(x,w,h,t){sky(x,w,h,'#17185a','#9a64b4');stars(x,w,t);x.fillStyle='#fff6d8';x.beginPath();x.arc(430,62,28,0,TAU);x.fill();
+   const sx=((t*55)%(w+260))-130,sy=95+Math.sin(t*2)*12;for(let k=0;k<12;k++){x.fillStyle=`rgba(255,230,140,${.8-k*.06})`;x.beginPath();x.arc(sx-60-k*12,sy+14+Math.sin(t*4+k)*3,3-k*.2,0,TAU);x.fill()}
+   x.fillStyle='#d62f55';rr(x,sx-58,sy,50,24,10);x.fill();x.fillStyle='#f3c35b';x.fillRect(sx-62,sy+22,58,4);x.fillStyle='#fff';x.beginPath();x.arc(sx-34,sy-6,10,0,TAU);x.fill();x.fillStyle='#d62f55';x.beginPath();x.moveTo(sx-44,sy-10);x.lineTo(sx-24,sy-10);x.lineTo(sx-30,sy-28);x.fill();
+   for(let r=0;r<2;r++){const rx=sx+12+r*36,ry=sy+6+Math.sin(t*6+r)*4;x.fillStyle='#a0643c';x.beginPath();x.ellipse(rx,ry,14,8,0,0,TAU);x.fill();x.beginPath();x.arc(rx+14,ry-8,6,0,TAU);x.fill();x.fillStyle=r?'#a0643c':'#ff3a5a';x.beginPath();x.arc(rx+20,ry-8,2.5,0,TAU);x.fill()}
+   hills(x,w,h);[[60,205],[96,214],[460,200],[492,210]].forEach(([a,b])=>{x.fillStyle='#2f7a52';x.beginPath();x.moveTo(a,b-46);x.lineTo(a-18,b);x.lineTo(a+18,b);x.fill()});smn(x,256,232,.9,Math.sin(t*2)*.08);flakes(x,w,h,t);ttl(x,w,'Santa\'s Sleigh Night')}},
+ {n:'Snowman Dance Party',th:'ปาร์ตี้ตุ๊กตาหิมะเต้นรำ',k:['ตุ๊กตาหิมะ','เต้น','dance'],emo:['👏','😂','🎶'],draw(x,w,h,t){sky(x,w,h,'#2a0f3a','#6a2a6a');
+   for(let i=0;i<4;i++){const a=Math.sin(t*1.5+i*1.6)*.6;x.save();x.translate(80+i*118,0);x.rotate(a);const g=x.createLinearGradient(0,0,0,260);const c=['255,120,170','255,220,120','160,220,255','200,160,255'][i];g.addColorStop(0,`rgba(${c},.55)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.beginPath();x.moveTo(-6,0);x.lineTo(6,0);x.lineTo(50,260);x.lineTo(-50,260);x.fill();x.restore()}
+   x.fillStyle='#ffd6e6';x.fillRect(0,236,w,52);for(let i=0;i<16;i++){x.fillStyle=(i+Math.floor(t*4))%2?'#ff8fb3':'#fff1f5';x.fillRect(i*32,236,32,10)}
+   [150,256,362].forEach((cx,i)=>{const b=Math.abs(Math.sin(t*4+i*1.2))*18;smn(x,cx,232-b,1,Math.sin(t*4+i)*.25,['#d62f55','#2a2230','#f37aa0'][i])});
+   x.fillStyle='#fff';x.font='26px serif';for(let i=0;i<6;i++){const y=(200-((t*40+i*45)%200));x.globalAlpha=y/200;x.fillText(i%2?'♪':'♫',60+i*80+Math.sin(t+i)*10,y+30)}x.globalAlpha=1;ttl(x,w,'Snowman Dance Party')}},
+ {n:'Gingerbread Run',th:'คุกกี้ขนมปังขิงวิ่งสู้หิมะ',k:['ขนมปังขิง','วิ่ง','ginger'],emo:['😂','😮','👏'],draw(x,w,h,t){sky(x,w,h,'#7fc4ff','#ffe3ee');x.fillStyle='#fff7d6';x.beginPath();x.arc(80,60,30,0,TAU);x.fill();
+   hills(x,w,h,170,t*30,'#ffffff');hills(x,w,h,215,t*90,'#f6e9ff');
+   for(let i=0;i<4;i++){const cx=((i*170-t*90)%(w+120)+w+120)%(w+120)-60;x.strokeStyle='#d62f55';x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(cx,232);x.lineTo(cx,196);x.arc(cx+9,196,9,Math.PI,0);x.stroke();x.strokeStyle='#fff';x.lineWidth=3;x.setLineDash([5,6]);x.stroke();x.setLineDash([])}
+   const j=Math.max(0,Math.sin(t*3))*60,gx=180,gy=228-j;x.save();x.translate(gx,gy);x.rotate(Math.sin(t*12)*.1);x.fillStyle='#b9733f';x.beginPath();x.arc(0,-42,14,0,TAU);x.fill();rr(x,-12,-30,24,30,8);x.fill();
+   x.lineWidth=8;x.strokeStyle='#b9733f';x.lineCap='round';x.beginPath();x.moveTo(-10,-24);x.lineTo(-22,-16+Math.sin(t*12)*6);x.moveTo(10,-24);x.lineTo(22,-30-Math.sin(t*12)*6);x.moveTo(-6,0);x.lineTo(-10+Math.sin(t*12)*8,12);x.moveTo(6,0);x.lineTo(10-Math.sin(t*12)*8,12);x.stroke();
+   x.fillStyle='#fff';x.fillRect(-2,-24,4,4);x.fillRect(-2,-14,4,4);x.fillStyle='#2a1a12';x.fillRect(-6,-46,3,3);x.fillRect(3,-46,3,3);x.restore();
+   x.fillStyle='#fff';x.font='700 18px Mali, sans-serif';x.textAlign='left';x.fillText('🍬 '+Math.floor(t*3),16,270);flakes(x,w,h,t);ttl(x,w,'Gingerbread Run')}},
+ {n:'Penguin Ice Show',th:'เพนกวินโชว์สเก็ตน้ำแข็ง',k:['เพนกวิน','penguin','สเก็ต'],emo:['❤️','👏','😮'],draw(x,w,h,t){sky(x,w,h,'#1d2a6a','#7aa8e0');stars(x,w,t);
+   x.fillStyle='#e6f6ff';x.beginPath();x.ellipse(256,215,220,58,0,0,TAU);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.stroke();
+   const P=[];for(let i=0;i<5;i++){const a=t*1.2+i*TAU/5;P.push([256+Math.cos(a)*170,215+Math.sin(a)*38,Math.sin(a),i])}P.sort((a,b)=>a[1]-b[1]).forEach(([px,py,f,i])=>{const s=.8+((py-177)/76)*.4;x.save();x.translate(px,py);x.scale(s,s);x.rotate(Math.sin(t*3+i)*.15);
+    x.fillStyle='#1e2230';x.beginPath();x.ellipse(0,-22,15,22,0,0,TAU);x.fill();x.fillStyle='#fff';x.beginPath();x.ellipse(0,-18,10,16,0,0,TAU);x.fill();x.beginPath();x.arc(-4,-36,2.5,0,TAU);x.arc(4,-36,2.5,0,TAU);x.fill();
+    x.fillStyle='#ff9a2a';x.beginPath();x.moveTo(-4,-31);x.lineTo(4,-31);x.lineTo(0,-26);x.fill();x.fillRect(-9,-2,7,3);x.fillRect(2,-2,7,3);x.fillStyle=['#d62f55','#f37aa0','#3a9a5a','#f3c35b','#7aa8ff'][i];x.fillRect(-12,-28,24,5);x.restore()});
+   flakes(x,w,h,t);ttl(x,w,'Penguin Ice Show')}},
+ {n:'New Year Countdown',th:'นับถอยหลังปีใหม่ 2027',k:['นับถอยหลัง','ปีใหม่','countdown'],emo:['🎉','👏','❤️'],draw(x,w,h,t){sky(x,w,h,'#0c0a2a','#3a2a6a');stars(x,w,t);const c=Math.ceil(10-(t%15));
+   if(c>0){x.font='700 150px Mali, sans-serif';x.textAlign='center';x.fillStyle=`rgba(255,214,230,${.6+.4*(1-(t%1))})`;x.fillText(c,w/2,200);ttl(x,w,'New Year Countdown')}
+   else{for(let k=0;k<6;k++){const cx=60+k*80,cy=70+(k%2)*50,r=((t%15)-10)*30+k*6;for(let i=0;i<16;i++){const a=i/16*TAU;x.fillStyle=['#ff9ec0','#ffe08a','#bde0ff','#e0c0ff'][(k+i)%4];x.globalAlpha=Math.max(0,1-r/160);x.beginPath();x.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,0,TAU);x.fill()}}x.globalAlpha=1;
+    x.font='36px Pacifico, cursive';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#b9284a';x.strokeText('Happy New Year 2027!',w/2,220);x.fillStyle='#fff';x.fillText('Happy New Year 2027!',w/2,220)}}}];
+let movieI=0,movieT=0,lastSwitch=-99;const MOVIE_LEN=45;
+function drawScreen(t){const x=screenCv.getContext('2d');MOVIES[movieI].draw(x,512,288,movieT);screenTex.needsUpdate=true}
+function setMovie(i,by){movieI=(i+MOVIES.length)%MOVIES.length;movieT=0;lastSwitch=clock.elapsedTime;const m=MOVIES[movieI];toast(`🎬 กำลังฉาย: ${m.th}`);updNow();feed('โรงหนัง',`${by?by+' ขอหนัง → ':''}กำลังฉาย “${m.n}”`,true);renderMovies()}
+function emote(c,e){const s=label(e,{bg:null,px:72,h:.62});s.position.set(c.p.x+R(-.2,.2),c.p.y+2.9,c.p.z);scene.add(s);tweens.push({t:0,d:1.8,f:k=>{s.position.y+=.012;s.material.opacity=1-k*k},end:()=>kill(s)})}
+function react(c,e){emote(c,e);if(e==='👏')sfx(1200,.15,.05);if(e==='😂')c.say('555555',2);if(e==='❤️')hearts(c.p)}
+
+/* snowfall */
+const SN=3000,snowPos=new Float32Array(SN*3),snowSpd=new Float32Array(SN);
+for(let i=0;i<SN;i++){snowPos.set([R(-40,40),R(0,30),R(-40,40)],i*3);snowSpd[i]=R(.6,1.6)}
+const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
+const flake=canvasTex(32,32,(x)=>{const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32)});
+const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({size:.3,map:flake,transparent:true,depthWrite:false}));scene.add(snow);
+let snowAmt=.7;snowGeo.setDrawRange(0,Math.floor(SN*snowAmt));
+
+/* fireworks */
+let fireworks=true,fwT=3;
+function firework(){const n=90,p=new Float32Array(n*3),v=[];const c=V(R(-50,50),R(30,46),R(-90,-60));
+  for(let i=0;i<n;i++){p.set([c.x,c.y,c.z],i*3);const d=V(R(-1,1),R(-1,1),R(-1,1)).normalize().multiplyScalar(R(5,8));v.push(d)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.PointsMaterial({color:pick([0xff9ec0,0xffe08a,0xfff,0xc9a6ff]),size:1.1,map:flake,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false});
+  const pts=new THREE.Points(g,m);scene.add(pts);
+  tweens.push({t:0,d:1.8,f:k=>{for(let i=0;i<n;i++){p[i*3]=c.x+v[i].x*k*1.6;p[i*3+1]=c.y+v[i].y*k*1.6-k*k*3;p[i*3+2]=c.z+v[i].z*k*1.6}g.attributes.position.needsUpdate=true;m.opacity=1-k},end:()=>{scene.remove(pts);g.dispose();m.dispose()}})}
+
+/* ---------- chibi characters ---------- */
+const G={head:new THREE.SphereGeometry(.6,28,20),face:new THREE.SphereGeometry(.607,32,16,Math.PI/2-.95,1.9,Math.PI*.30,Math.PI*.44),
+  hairTop:new THREE.SphereGeometry(.65,26,14,0,TAU,0,Math.PI*.5),ball:new THREE.SphereGeometry(.14,12,10),leg:new THREE.CylinderGeometry(.11,.12,.42,10),
+  coatF:new THREE.CylinderGeometry(.3,.64,.82,22),coatM:new THREE.CylinderGeometry(.33,.46,.66,22),coatN:new THREE.CylinderGeometry(.31,.54,.74,22),
+  fur:new THREE.TorusGeometry(.6,.1,10,26),cone:new THREE.ConeGeometry(.5,1,20),shadow:new THREE.CircleGeometry(.62,20),mug:new THREE.CylinderGeometry(.14,.12,.26,12)};
+const FT={};
+function faceTex(gen,happy){const k=gen+(happy?1:0);if(FT[k])return FT[k];
+  const t=canvasTex(256,256,(x)=>{
+    [[54,176],[202,176]].forEach(([a,b])=>{const g=x.createRadialGradient(a,b,2,a,b,30);g.addColorStop(0,'rgba(255,110,150,.8)');g.addColorStop(1,'rgba(255,110,150,0)');x.fillStyle=g;x.beginPath();x.ellipse(a,b,32,18,0,0,TAU);x.fill();
+      x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2.5;for(let i=0;i<3;i++){x.beginPath();x.moveTo(a-10+i*8,b+4);x.lineTo(a-6+i*8,b-6);x.stroke()}});
+    [84,172].forEach((ex,i)=>{x.lineCap='round';
+      if(happy){x.strokeStyle='#3a1a12';x.lineWidth=8;x.beginPath();x.arc(ex,154,17,Math.PI*1.12,Math.PI*1.88);x.stroke();if(gen!=='m'){x.lineWidth=4;const s=i?1:-1;x.beginPath();x.moveTo(ex+s*15,146);x.lineTo(ex+s*23,140);x.stroke()}}
+      else{const g=x.createLinearGradient(0,110,0,172);g.addColorStop(0,'#1a0905');g.addColorStop(.55,'#5a2a16');g.addColorStop(1,'#b06a3c');x.fillStyle=g;x.beginPath();x.ellipse(ex,141,17,28,0,0,TAU);x.fill();
+        x.fillStyle='rgba(255,220,180,.35)';x.beginPath();x.ellipse(ex,158,10,8,0,0,TAU);x.fill();
+        x.fillStyle='#fff';x.beginPath();x.ellipse(ex-5,127,7.5,10,-.3,0,TAU);x.fill();x.beginPath();x.arc(ex+7,155,4.5,0,TAU);x.fill();x.beginPath();x.arc(ex-8,150,2.2,0,TAU);x.fill();
+        x.strokeStyle='#1a0905';x.lineWidth=gen==='m'?4:6;x.beginPath();x.ellipse(ex,141,19,30,0,Math.PI*1.12,Math.PI*1.88);x.stroke();
+        if(gen!=='m'){const s=i?1:-1;x.lineWidth=4;x.beginPath();x.moveTo(ex+s*17,126);x.lineTo(ex+s*25,119);x.stroke();x.beginPath();x.moveTo(ex+s*19,133);x.lineTo(ex+s*27,129);x.stroke()}}});
+    if(happy){x.fillStyle='#c23a58';x.beginPath();x.moveTo(114,196);x.quadraticCurveTo(128,222,142,196);x.closePath();x.fill();x.fillStyle='#ff9db0';x.beginPath();x.ellipse(128,208,7,4,0,0,TAU);x.fill()}
+    else{x.strokeStyle='#9a2e44';x.lineWidth=4.5;x.lineCap='round';x.beginPath();x.arc(128,192,9,Math.PI*.18,Math.PI*.82);x.stroke()}});
+  return FT[k]=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.04,depthWrite:false})}
+
+const OUTFITS={santa:{n:'โค้ทซานต้าแดง',main:0xd02c4a,fur:0xffffff,hat:'santa'},pink:{n:'ชมพูพาสเทล',main:0xf7a3bf,fur:0xffffff,hat:'beret',hc:0xffc9da},
+  cream:{n:'ครีมผ้าพันคอแดง',main:0xf2e3cf,fur:0xffffff,hat:'earmuff',scarf:0xd62f55},rose:{n:'แดงกุหลาบโบว์',main:0xb81f3a,fur:0xffffff,hat:'bonnet'},
+  navy:{n:'น้ำเงินกำมะหยี่',main:0x2f3d78,fur:0xf3e6d0,hat:'beanie',hc:0xd62f55,scarf:0xd62f55},cocoa:{n:'โกโก้ขนนุ่ม',main:0x7d4c34,fur:0xfff1e0,hat:'beanie',hc:0xfff1e0}};
+const COSTUMES={santa_c:{n:'ซานต้า',main:0xd02c4a,fur:0xffffff},mrs:{n:'คุณนายซานต้า',main:0xc22a48,fur:0xffffff,g:'f'},reindeer:{n:'เรนเดียร์',main:0x9a6440,fur:0xf3e0c8},
+  elf:{n:'เอลฟ์',main:0x3a9a5a,fur:0xffffff},snowman:{n:'ตุ๊กตาหิมะ',main:0xfafaff,fur:0xd62f55},ginger:{n:'ขนมปังขิง',main:0xb06a35,fur:0xffffff,skin:0xd08a50},
+  angel:{n:'นางฟ้า',main:0xfffaf3,fur:0xffe3a0},nutcracker:{n:'ทหารนัทแครกเกอร์',main:0xd02c4a,fur:0xf3c35b},xtree:{n:'ต้นคริสต์มาส',main:0x2f8a55,fur:0xffffff},
+  polar:{n:'หมีขาว',main:0xffffff,fur:0xffd6e2,skin:0xfff6f0}};
+const SKINS=[0xffe6d6,0xfbd5bd,0xe8b493,0xb98262],HAIRS=[0x5a3420,0x7a4a2c,0x3a2418,0xb07a4a,0xe6c9a0,0x1f1a20];
+const LOOKS={mrs:['คุณนาย','mrs'],santa_c:['ซานต้า','santa'],reindeer:['กวาง','เรนเดียร์','reindeer'],elf:['เอลฟ์','เอลฟ','elf'],snowman:['ตุ๊กตาหิมะ','สโนว์แมน','snowman'],
+  ginger:['ขนมปังขิง','ขิง','ginger'],angel:['นางฟ้า','angel'],nutcracker:['ทหาร','นัทแครกเกอร์','nutcracker'],xtree:['ต้นคริสต์มาส','ต้นไม้','tree'],polar:['หมีขาว','หมี','polar','bear'],
+  pink:['ชมพู','พาสเทล','pink'],cream:['ครีม','cream'],rose:['กุหลาบ','โบว์','rose'],navy:['น้ำเงิน','กำมะหยี่','navy'],cocoa:['โกโก้','น้ำตาล','cocoa','brown'],santa:['แดง','red']};
+
+function makeBody(o){
+  const g=new THREE.Group();const cos=COSTUMES[o.costume],out=OUTFITS[o.outfit]||OUTFITS.santa;
+  const main=cos?cos.main:out.main,fur=cos?cos.fur:out.fur,skin=cos&&cos.skin?cos.skin:o.skin,gen=cos&&cos.g?cos.g:o.gender;
+  const add=(geo,col,x,y,z,sx=1,sy=1,sz=1,m)=>{const k=new THREE.Mesh(geo,m||mat(col));k.position.set(x,y,z);k.scale.set(sx,sy,sz);g.add(k);return k};
+  const boot=0x7a4a2c;
+  // legs + boots with fur cuffs
+  const legC=gen==='m'?0x5a3a2c:0xfff3ea;
+  [-1,1].forEach(s=>{add(G.leg,legC,s*.16,.32,0);add(G.ball,boot,s*.16,.1,.05,1.25,.9,1.5);const c=add(G.fur,fur,s*.16,.24,0,.22,.22,.22);c.rotation.x=Math.PI/2});
+  // coat
+  const coat=gen==='f'?G.coatF:gen==='m'?G.coatM:G.coatN,cy=gen==='f'?.84:gen==='m'?.9:.86,hem=gen==='f'?.62:gen==='m'?.45:.53,hy=gen==='f'?.44:gen==='m'?.58:.5;
+  add(coat,main,0,cy,0);const h=add(G.fur,fur,0,hy,0,hem/.6,hem/.6,1.1);h.rotation.x=Math.PI/2;
+  const fr=add(new THREE.BoxGeometry(.16,.7,.08),fur,0,cy,gen==='f'?.42:.38);fr.rotation.x=gen==='f'?-.38:-.18;
+  [.98,.82].forEach(y=>add(G.ball,0xf3c35b,.1,y,gen==='f'?.36:.36,.35,.35,.35));
+  // arms with fur cuffs and mittens
+  [-1,1].forEach(s=>{const a=add(G.ball,main,s*.43,1.0,0,1.05,1.6,1.05);a.rotation.z=s*.25;const cf=add(G.fur,fur,s*.5,.82,.03,.2,.2,.2);cf.rotation.x=Math.PI/2;const hd=add(G.ball,skin,s*.52,.74,.06,.72,.72,.72);if(s>0)g.userData.hand=hd});
+  // collar / scarf
+  const col=add(G.fur,out.scarf&&!cos?out.scarf:fur,0,1.17,0,.52,.52,.9);col.rotation.x=Math.PI/2;
+  if(out.scarf&&!cos){add(new THREE.BoxGeometry(.18,.42,.07),out.scarf,.18,.95,.36).rotation.z=.12}
+  // head + face
+  add(G.head,skin,0,1.66,0);const face=add(G.face,0,0,1.66,0,1,1,1,faceTex(gen==='m'?'m':'f',o.happy));g.userData.face=face;g.userData.gen=gen==='m'?'m':'f';
+  // hair
+  const hc=o.costume==='polar'?0xffffff:o.hair,H=mat(hc);
+  const top=add(G.hairTop,0,0,1.69,-.02,1.01,1.05,1.02,H);top.rotation.x=-.32;
+  for(let i=0;i<7;i++){const a=-.95+i*.32;const b=add(G.ball,0,Math.sin(a)*.5,1.98-Math.abs(a)*.08,Math.cos(a)*.44,1.35,1.05,.8,H);b.rotation.z=-a*.6}
+  add(G.head,0,0,1.72,-.2,1.02,1,.9,H);
+  if(gen==='f'){[-1,1].forEach(s=>{for(let k=0;k<4;k++){add(G.ball,0,s*(.56+k*.03),1.5-k*.24,-.05-k*.05,1.6,1.7,1.5,H)}});add(G.head,0,0,1.25,-.32,.92,1.3,.6,H);add(G.head,0,0,.9,-.36,.8,.8,.5,H)}
+  else if(gen==='n'){[-1,1].forEach(s=>add(G.ball,0,s*.58,1.48,0,1.4,2.2,1.4,H))}
+  else{[-1,1].forEach(s=>add(G.ball,0,s*.58,1.6,-.02,1,1.3,1.1,H))}
+  const hat=cos?o.costume:out.hat;
+  const furC=(y,sx,col=0xffffff,tilt=-.3)=>{const t=add(G.fur,col,0,y,-.04,sx,sx,1.6);t.rotation.x=Math.PI/2+tilt;return t};
+  if(hat==='santa'||hat==='santa_c'||hat==='elf'){const c=hat==='elf'?0x3a9a5a:0xd02c4a;const k=add(G.cone,c,.12,2.42,-.22,1.12,1.1,1.12);k.rotation.set(-.5,0,-.45);furC(2.06,1.12,hat==='elf'?0xd62f55:0xffffff);add(G.ball,hat==='elf'?0xf3c35b:0xffffff,.52,2.62,-.5,1.5,1.5,1.5)}
+  if(hat==='santa_c')add(G.head,0xffffff,0,1.4,.3,.75,.5,.5);
+  if(hat==='beret'){const b=add(G.head,out.hc,.06,2.18,-.08,1.15,.42,1.12);b.rotation.z=-.18;const bw=bow(0xd62f55,.75);bw.position.set(.42,2.22,.25);g.add(bw)}
+  if(hat==='earmuff'){const bd=add(new THREE.TorusGeometry(.66,.05,6,24,Math.PI),0xffffff,0,1.68,0);[-1,1].forEach(s=>add(G.ball,0xffc2d4,s*.66,1.62,0,1.6,1.8,1.6))}
+  if(hat==='bonnet'||hat==='mrs'){const b=add(G.hairTop,0,0,1.7,-.06,1.1,1.08,1.08,mat(hat==='mrs'?0xd02c4a:0xb81f3a));b.rotation.x=-.55;furC(1.95,1.15,0xffffff,-.55);const bw=bow(0xd62f55,.9);bw.position.set(.45,2.12,.15);bw.rotation.y=-.6;g.add(bw)}
+  if(hat==='beanie'){const b=add(G.hairTop,0,0,1.76,-.04,1.03,.92,1.03,mat(out.hc));b.rotation.x=-.3;furC(1.94,1.12,out.fur||0xffffff);add(G.ball,0xffffff,0,2.4,-.2,1.6,1.6,1.6)}
+  if(hat==='reindeer'){[-1,1].forEach(s=>{const a=add(new THREE.CylinderGeometry(.045,.06,.7,6),0x7a4a2c,s*.28,2.45,-.05);a.rotation.z=-s*.35;const b=add(new THREE.CylinderGeometry(.035,.045,.32,6),0x7a4a2c,s*.46,2.55,-.05);b.rotation.z=-s*1.1;add(G.ball,0x9a6440,s*.55,2.08,0,.9,.5,.5)});add(G.ball,0xff2a4a,0,1.55,.62,.7,.7,.7,glow(0xff3a5a))}
+  if(hat==='elf')[-1,1].forEach(s=>{const e=add(new THREE.ConeGeometry(.1,.38,8),skin,s*.64,1.7,0);e.rotation.z=-s*1.25});
+  if(hat==='snowman'){add(new THREE.CylinderGeometry(.34,.34,.6,16),0x2a2230,0,2.5,0);add(new THREE.CylinderGeometry(.55,.55,.06,16),0x2a2230,0,2.2,0);add(new THREE.CylinderGeometry(.35,.35,.1,16),0xd62f55,0,2.28,0);const n=add(new THREE.ConeGeometry(.06,.3,8),0xff8a2a,0,1.55,.66);n.rotation.x=Math.PI/2}
+  if(hat==='ginger'){[.98,.8].forEach(y=>add(G.ball,0xffffff,0,y,.4,.45,.45,.45));const b=bow(0xd62f55,.7);b.position.set(0,1.18,.38);g.add(b)}
+  if(hat==='angel'){const h=add(new THREE.TorusGeometry(.38,.05,8,24),0,0,2.55,0,1,1,1,glow(0xffe066));h.rotation.x=Math.PI/2;[-1,1].forEach(s=>{const w=add(G.head,0xffffff,s*.5,1.1,-.42,.4,.8,.12);w.rotation.z=s*.55})}
+  if(hat==='nutcracker'){add(new THREE.CylinderGeometry(.45,.45,.9,18),0x1d1d30,0,2.45,0);add(G.fur,0xf3c35b,0,2.08,0,.76,.76,1.4).rotation.x=Math.PI/2;add(G.ball,0xffffff,0,1.45,.55,1.4,.4,.5)}
+  if(hat==='xtree'){add(new THREE.ConeGeometry(.78,1.3,16),0x2f8a55,0,.88,0);for(let i=0;i<7;i++){const a=i*1.7;add(G.ball,pick([0xd62f55,0xf3c35b,0xff8fb3]),Math.cos(a)*(.64-i*.06),.45+i*.1,Math.sin(a)*(.64-i*.06),.6,.6,.6)}const st=add(new THREE.OctahedronGeometry(.25),0,0,2.55,0,1,1.2,.5,glow(0xffe066));g.userData.star=st}
+  if(hat==='polar'){[-1,1].forEach(s=>{add(G.ball,0xffffff,s*.42,2.18,0,1.3,1.3,.9);add(G.ball,0xffc2d4,s*.42,2.18,.09,.65,.65,.4)});add(G.ball,0x2a2230,0,1.54,.62,.5,.38,.38)}
+  return g}
+
+snowman(6,11.5,1.1);snowman(-7.5,-12.5,.9,0xd62f55);snowman(15,20,1);
+const POP=canvasTex(64,64,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#fff':'#e0304f';x.fillRect(i*8,0,8,h)}});
+function makeItem(t){const g=new THREE.Group();
+  if(t==='popcorn'){const b=new THREE.Mesh(new THREE.CylinderGeometry(.21,.14,.34,14),new THREE.MeshLambertMaterial({map:POP}));g.add(b);for(let i=0;i<11;i++){const p=new THREE.Mesh(mound,mat(i%3?0xfff3c2:0xffe08a));p.scale.setScalar(.08);p.position.set(R(-.13,.13),.19+R(0,.09),R(-.13,.13));g.add(p)}return g}
+  if(t==='cookie'){const m=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.06,5),mat(0xd99a55));m.rotation.x=Math.PI/2;g.add(m);return g}
+  const C={cocoa:[0xd62f55,0xffffff],thaitea:[0xf08a3c,0xffffff],matcha:[0x86bd5e,0xf6f1e2]}[t]||[0xd62f55,0xffffff];
+  const cup=new THREE.Mesh(G.mug,mat(C[0]));g.add(cup);const band=new THREE.Mesh(new THREE.CylinderGeometry(.141,.135,.08,12),mat(0xfff6ef));band.position.y=-.02;g.add(band);
+  const top=new THREE.Mesh(mound,mat(C[1]));top.scale.set(.14,.08,.14);top.position.y=.15;g.add(top);
+  if(t==='thaitea'){const st=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.34,6),mat(0xff8fb3));st.position.set(.05,.28,0);st.rotation.z=-.25;g.add(st)}
+  if(t==='cocoa'){const d=new THREE.Mesh(mound,mat(0x6b3b22));d.scale.set(.06,.035,.06);d.position.y=.21;g.add(d)}
+  if(t==='matcha'){const d=new THREE.Mesh(mound,mat(0x5f9a3e));d.scale.set(.05,.03,.05);d.position.y=.21;g.add(d)}
+  return g}
+const chars=[];let showLabels=true;
+class Char{
+  constructor(name,o,kind){this.name=name;this.o=o;this.kind=kind;this.gifts=0;this.root=new THREE.Group();scene.add(this.root);
+    const sh=new THREE.Mesh(G.shadow,new THREE.MeshBasicMaterial({color:0x2a1030,transparent:true,opacity:.25,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.03;this.root.add(sh);
+    this.inner=new THREE.Group();this.root.add(this.inner);this.root.visible=!studio;this.speed=kind==='me'?2.3:R(1.15,1.55);this.idleT=R(1,4);this.walk=0;this.setLabel();this.rebuild();chars.push(this)}
+  setLabel(){kill(this.lbl);this.lbl=label(this.name,{bg:this.kind==='me'?'rgba(214,72,118,.95)':this.kind==='viewer'?'rgba(185,40,74,.92)':'rgba(255,246,249,.9)',fg:this.kind==='npc'?'#b9284a':'#fff',px:36,h:.34,ring:this.kind==='npc'?null:'#fff'});this.lbl.position.y=3.0;this.lbl.visible=showLabels;this.root.add(this.lbl)}
+  rebuild(){if(this.body)this.inner.remove(this.body);this.body=makeBody(this.o);this.inner.add(this.body);this.hR=this.hL=null;if(this.htR)this.hold(this.htR);if(this.htL)this.hold(this.htL)}
+  setHappy(b){const f=this.body.userData.face;if(f)f.material=faceTex(this.body.userData.gen,b||this.o.happy)}
+  hold(t){if(!t){[this.hR,this.hL].forEach(h=>h&&h.parent&&h.parent.remove(h));this.hR=this.hL=this.htR=this.htL=null;return}
+    const sl=t==='popcorn'?'L':'R',old=this['h'+sl];if(old&&old.parent)old.parent.remove(old);
+    const m=makeItem(t);m.position.set(sl==='R'?.5:-.5,.88,.26);this.body.add(m);this['h'+sl]=m;this['ht'+sl]=t}
+  say(t,d=3){kill(this.bub);this.bub=label(t.length>26?t.slice(0,25)+'…':t,{bg:'rgba(255,255,255,.97)',fg:'#6b2340',px:36,h:.36,ring:'#f4b9cc'});this.bub.position.y=3.5;this.root.add(this.bub);this.bubT=d;this.setHappy(true)}
+  goto(x,z,cb){if(this.sit)standUp(this);this.target=V(x,0,z);this.cb=cb||null}
+  get p(){return this.root.position}
+  face(x,z){this.root.rotation.y=Math.atan2(x-this.p.x,z-this.p.z)}
+  remove(){if(this.sit)this.sit.busy=false;scene.remove(this.root);chars.splice(chars.indexOf(this),1)}
+}
+const byName=n=>chars.find(c=>c.name.toLowerCase()===String(n).toLowerCase());
+const randLook=()=>({gender:pick(['f','f','m','m','n']),skin:pick(SKINS),hair:pick(HAIRS.slice(0,4)),outfit:pick(Object.keys(OUTFITS)),costume:Math.random()<.22?pick(Object.keys(COSTUMES)):null,happy:Math.random()<.4});
+
+/* Santa greeter */
+{const s=new THREE.Group();const b=makeBody({gender:'m',skin:0xffe0cc,hair:0xffffff,costume:'santa_c',happy:true});s.add(b);s.scale.setScalar(1.55);s.position.set(-20.5,0,-7.2);s.lookAt(0,0,0);scene.add(s);s.userData.body=b;window._santa=s}
+
+let me;try{const s=JSON.parse(localStorage.getItem('xmasMe2')||'null');if(s&&s.o)me=new Char(s.name,s.o,'me')}catch(e){}
+if(!me)me=new Char('ฉัน',{gender:'f',skin:SKINS[0],hair:HAIRS[1],outfit:'pink',costume:null,happy:false},'me');
+me.p.set(0,0,8);
+function saveMe(){if(acct){const A=accounts();if(A[acct]){A[acct].o=me.o;A[acct].gifts=me.gifts||0;store.set(ACC,A)}}$('#meName').textContent=me.name;$('#meAv').textContent=me.o.costume?'🎅':'🧣'}
+
+const NPCN=['มิ้นท์','พลอย','เนย','ต้น','แบงค์','ฟ้า','พิม','แก้ว','เจน','บีม','น้ำ','เต้','ใบเฟิร์น','ข้าวหอม','ปั้น','โบ'];
+const npcs=[];
+function setNpc(n){while(npcs.length<n){const c=new Char(NPCN[npcs.length%NPCN.length],randLook(),'npc');const a=R(0,TAU),r=R(6,22);c.p.set(Math.cos(a)*r,0,Math.sin(a)*r);npcs.push(c)}while(npcs.length>n)npcs.pop().remove();updCount()}
+function spawnViewer(name){const c=new Char(name.slice(0,14),randLook(),'viewer');const a=R(0,TAU);c.p.set(Math.cos(a)*19,0,Math.sin(a)*19);c.goto(Math.cos(a)*12,Math.sin(a)*12);c.say('สวัสดีค่า~ 👋');sfx(880);toast(`${c.name} เข้าร่วมตลาดคริสต์มาส!`);updCount();return c}
+function updCount(){$('#cnt').textContent=`ผู้เล่น ${chars.filter(c=>c.kind!=='npc').length}`;if($('#sh-friends').classList.contains('on'))renderFriends();if($('#sh-photo')&&$('#sh-photo').classList.contains('on'))renderPhoto()}
+
+/* ---------- tweens, effects ---------- */
+const tweens=[];
+function sparkle(p,col=0xffe08a){for(let i=0;i<16;i++){const m=new THREE.Mesh(bulbGeo,glow(col));m.position.set(p.x,p.y+1.3,p.z);scene.add(m);const v=V(R(-1,1),R(1,2.5),R(-1,1));
+  tweens.push({t:0,d:1,f:(k)=>{m.position.addScaledVector(v,.03);m.scale.setScalar(1.6*(1-k)+.01)},end:()=>scene.remove(m)})}}
+function hearts(p){for(let i=0;i<6;i++){const h=label('♥',{bg:null,fg:pick(['#ff6f9b','#ff9ec0','#e0456f']),px:60,h:.45});h.position.set(p.x+R(-.6,.6),p.y+2.4,p.z+R(-.3,.3));scene.add(h);const vy=R(.6,1.1);
+  tweens.push({t:0,d:2,f:k=>{h.position.y+=vy*.02;h.material.opacity=1-k},end:()=>kill(h)})}}
+let focusEv=null;function focus(c,sec=6,view){if(c!==me)return;focusEv={c,until:clock.elapsedTime+sec,view}}
+
+/* ---------- activities ---------- */
+const busy=(c,b=true)=>{c.busy=b;c.skate=null;if(b&&c.sit)standUp(c)};
+function standUp(c){if(!c.sit)return;c.sit.busy=false;c.sit=null;c.inner.position.z=0}
+function actCocoa(c){busy(c);c.goto(SPOTS.cocoa.x+R(-.8,.8),SPOTS.cocoa.z+R(-.4,.4),()=>{c.face(-11,-5);c.say('ขอโกโก้ร้อน 1 แก้ว!');setTimeout(()=>{c.hold('cocoa');c.say('อุ่นจัง~ ☕');sfx(660);busy(c,false)},1400)})}
+function actPastry(c){busy(c);c.goto(SPOTS.pastry.x,SPOTS.pastry.z,()=>{c.face(-11,6);c.say('ขอมัฟฟินชิ้นนึง');setTimeout(()=>{c.hold('cookie');busy(c,false)},1300)})}
+function actCookie(c){busy(c);c.goto(SPOTS.cookie.x,SPOTS.cookie.z,()=>{c.face(11,6);c.say('กำลังอบคุกกี้ขนมปังขิง…');sparkle(c.p,0xd99a55);setTimeout(()=>{c.hold('cookie');c.say('คุกกี้เสร็จแล้ว!');sfx(784);busy(c,false)},2600)})}
+function actDecorate(c){busy(c);const a=R(0,TAU);c.goto(Math.cos(a)*4.6,Math.sin(a)*4.6,()=>{c.face(0,0);c.say('แขวนลูกบอลสวย ๆ');addOrnament(a);sparkle(c.p);sfx(1046);focus(c,4);busy(c,false)})}
+function actWish(c,text){busy(c);const a=R(0,TAU);c.goto(Math.cos(a)*4.8,Math.sin(a)*4.8,()=>{c.face(0,0);addWishCard(text,a);sparkle(c.p,0xffffff);sfx(1318);showWish(c.name,text);focus(c,5);busy(c,false)})}
+function actWander(c){busy(c,false);const a=R(0,TAU),d=R(6,22);c.goto(Math.cos(a)*d,Math.sin(a)*d,()=>c.say(pick(['สวยจัง!','ไฟวิบวับเลย','หิมะตกแล้ว~'])))}
+function actGift(c,t){busy(c);if(!t||t===c){c.goto(R(-2,2),4.7,()=>{dropGift(c.p,V(R(-2,2),0,3.9));c.say('วางของขวัญใต้ต้นไม้');busy(c,false)});return}
+  if(t.sit)standUp(t);c.goto(t.p.x+R(-.9,.9),t.p.z+1,()=>{c.face(t.p.x,t.p.z);c.say(`ของขวัญให้ ${t.name} 🎁`);dropGift(c.p,t.p,()=>{t.say('ขอบคุณมากนะ! 💝');hearts(t.p);sfx(988);t.gifts++;if(t===me){$('#meStat').textContent=`ของขวัญที่ได้รับ ${me.gifts}`;saveMe()}});focus(c,5);busy(c,false)})}
+function dropGift(a,b,cb){const box=gift(.25);scene.add(box);const s=V(a.x,1.2,a.z),e=V(b.x,.25,b.z);
+  tweens.push({t:0,d:1.1,f:k=>{box.position.lerpVectors(s,e,k);box.position.y+=Math.sin(k*Math.PI)*2;box.rotation.y=k*6},end:()=>{cb&&cb();setTimeout(()=>scene.remove(box),6000)}})}
+function actSnow(c){busy(c);c.goto(SNOWPLAY.x+R(-3,3),SNOWPLAY.z+R(-2,2),()=>{c.say('ปั้นตุ๊กตาหิมะกัน! ⛄');growSnowman(c);focus(c,4);setTimeout(()=>busy(c,false),2300)})}
+function actSkate(c){busy(c);const a=R(0,TAU);c.goto(POND.x+Math.cos(a)*3.3,POND.z+Math.sin(a)*3.3,()=>{c.say('ไถลไปบนน้ำแข็ง~');c.skate={a,t:10}})}
+function actDress(c,key){sparkle(c.p,0xff8ab0);if(COSTUMES[key]){c.o.costume=key}else{c.o.costume=null;c.o.outfit=key}c.rebuild();sfx(1174);c.say(`ชุด${(COSTUMES[key]||OUTFITS[key]).n}!`);if(c===me){saveMe();syncDress()}}
+function actBench(c,o){const b=BENCHES.find(x=>!x.busy);if(!b){c.say('ม้านั่งเต็มแล้ว~');return}b.busy=true;const grp=[c];if(o&&o!==c)grp.push(o);
+  if(grp.length>1&&grp.includes(me))toast(`💕 ${c.name} ชวน ${o.name} นั่งดื่มโกโก้ด้วยกัน`);
+  grp.forEach((g,i)=>{busy(g);g.goto(b.front.x+(i?.4:-.4),b.front.z,()=>{g.p.set(b.seats[i].x,0,b.seats[i].z);g.root.rotation.y=b.ry;g.sit=b;if(!g.htR)g.hold(pick(['cocoa','thaitea','matcha']));g.say(i?'อุ่นจังเลย ♥':'Merry Christmas ♥',4);
+    if(i===grp.length-1){hearts(g.p);sfx(988);if(grp.includes(me)){focus(me,8,'bench');focusEv.b=b}}setTimeout(()=>{if(g.sit===b){standUp(g);g.busy=false;b.busy=false}},16000)})});
+  setTimeout(()=>b.busy=false,20000)}
+function actFashion(c){busy(c);if(c===me)toast(`👑 แฟชั่นโชว์: ${c.name}`);c.goto(-3.5,-17.2,()=>c.goto(0,-17.2,()=>{beam.visible=true;stageLight.intensity=2;focus(c,10,'stage');sfx(523);
+  c.goto(0,-10,()=>{c.say('✨ Merry Christmas! ✨');hearts(c.p);let k=0;const sp=setInterval(()=>{c.root.rotation.y+=.5;if(++k>12){clearInterval(sp);c.goto(0,-17,()=>c.goto(3.6,-17.2,()=>c.goto(5.5,-13,()=>{beam.visible=false;stageLight.intensity=0;busy(c,false)})))}},90)})}))}
+const ITEMS={cocoa:'Hot Chocolate',thaitea:'ชาไทย',matcha:'มัทฉะลาเต้',popcorn:'ป๊อปคอร์น'};
+const YUM={cocoa:'ช็อกโกแลตร้อน อุ่นจัง ☕',thaitea:'ชาไทยหวานมัน 🧡',matcha:'มัทฉะหอมมาก 🍵',popcorn:'ป๊อปคอร์นหอมกรุ่น 🍿'};
+function actBuy(c,item){busy(c);const s=SPOTS.snack;c.goto(s.x+R(-.7,.7),s.z+R(-.3,.3),()=>{c.face(20,-4);c.say(`ขอ${ITEMS[item]} 1 ที่!`);setTimeout(()=>{c.hold(item);c.say(YUM[item]);sfx(700);busy(c,false)},1500)})}
+function findSeats(n){if(n===2){for(const L of LOVE)if(!L[0].busy&&!L[1].busy)return L;for(let i=0;i<7;i++)if(i%4!==3&&!SEATS[i].busy&&!SEATS[i+1].busy)return[SEATS[i],SEATS[i+1]]}
+  const f=SEATS.filter(s=>!s.busy);return f.length>=n?f.slice(0,n):null}
+function actCinema(c,o,dur=30000){let grp=[c];if(o&&o!==c)grp.push(o);let seats=findSeats(grp.length);if(!seats&&grp.length>1){grp=[c];seats=findSeats(1)}if(!seats){c.say('ที่นั่งเต็มแล้ว~');return}
+  if(grp.length>1&&grp.includes(me))toast(seats[0].love?`💕 ${c.name} ชวน ${o.name} นั่งเลิฟซีทดูหนัง`:`🎬 ${c.name} ชวน ${o.name} ดูหนังด้วยกัน`);
+  grp.forEach((g,i)=>{const s=seats[i];busy(g);s.busy=true;
+    const sit=()=>g.goto(s.p.x+.9,s.p.z,()=>{g.p.set(s.p.x,0,s.p.z);g.root.rotation.y=Math.PI/2;g.sit=s;if(!g.htL)g.hold('popcorn');
+      g.say(s.love?'นั่งเลิฟซีทด้วยกัน ♥':pick(['หนังเริ่มแล้ว!','ตื่นเต้นจัง 🍿','เรื่องนี้น่าดู~']),3);if(s.love&&i===1)hearts(g.p);if(g===me)focus(me,12,'cinema');
+      setTimeout(()=>{if(g.sit===s){standUp(g);g.busy=false;g.ticket=false}},dur)});
+    if(g.kind!=='npc'&&!g.ticket&&i===0)g.goto(TICKET.spot.x,TICKET.spot.z,()=>{g.face(TICKET.x,TICKET.z);g.say(grp.length>1?'ตั๋วหนัง 2 ใบค่ะ 🎟':'ตั๋วหนัง 1 ใบค่ะ 🎟');sfx(900);g.ticket=true;if(grp[1])grp[1].ticket=true;setTimeout(sit,1300)});else sit()})}
+function growSnowman(c){const s=snowman(c.p.x+R(-1.2,1.2),c.p.z+1.3,.01,pick([0x2a2230,0xd62f55,0xf37aa0]));builtSnowmen.push(s);if(builtSnowmen.length>6)scene.remove(builtSnowmen.shift());tweens.push({t:0,d:2.2,f:k=>s.scale.setScalar(.01+k*.55)});sparkle(c.p,0xffffff)}
+/* auto tour */
+let tourOn=false,tourId=0;
+const walkTo=(c,x,z)=>new Promise(r=>c.goto(x,z,r));const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function stopTour(){if(!tourOn)return;tourOn=false;$('#tourBtn').classList.remove('on');toast('หยุดเที่ยวอัตโนมัติแล้ว')}
+async function tour(){const id=++tourId,ok=()=>tourOn&&tourId===id;busy(me,false);standUp(me);me.skate=null;
+  const steps=[
+   async()=>{toast('🎄 ต้นคริสต์มาสยักษ์');await walkTo(me,1.5,6.2);if(!ok())return;me.face(0,0);me.say('ต้นคริสต์มาสใหญ่จัง!');await wait(3500)},
+   async()=>{toast('🍿 ซุ้ม Popcorn & Drinks');await walkTo(me,SPOTS.snack.x,SPOTS.snack.z);if(!ok())return;me.face(20,-4);const d=pick(['cocoa','thaitea','matcha']);me.say(`ขอ${ITEMS[d]}กับป๊อปคอร์นค่ะ`);await wait(1600);me.hold(d);me.hold('popcorn');me.say(YUM[d]);sfx(700);await wait(2600)},
+   async()=>{toast('🎠 ม้าหมุน & ชิงช้าสวรรค์');await walkTo(me,13.6,-7.6);if(!ok())return;me.face(19,-11);me.say('ม้าหมุนสวยมาก!');await wait(4000)},
+   async()=>{toast('🎬 โรงหนังกลางแจ้ง');const s=SEATS.find(x=>!x.busy);if(!s)return;s.busy=true;await walkTo(me,s.p.x+.9,s.p.z);if(!ok()){s.busy=false;return}
+     me.p.set(s.p.x,0,s.p.z);me.root.rotation.y=Math.PI/2;me.sit=s;if(!me.htL)me.hold('popcorn');focus(me,13,'cinema');me.say('หนังสนุกจัง 🍿');await wait(13000);standUp(me)},
+   async()=>{toast('⛄ ลานเล่นหิมะ');await walkTo(me,SNOWPLAY.x-1,SNOWPLAY.z-1.5);if(!ok())return;me.say('ปั้นตุ๊กตาหิมะกัน!');growSnowman(me);await wait(3500)},
+   async()=>{toast('📸 Photobooth');await walkTo(me,3,12.4);if(!ok())return;me.face(0,17);me.say('ซุ้มถ่ายรูปน่ารักมาก');await wait(3000)},
+   async()=>{toast('⛸️ ลานสเก็ตน้ำแข็ง');const a=R(0,TAU);await walkTo(me,POND.x+Math.cos(a)*3.3,POND.z+Math.sin(a)*3.3);if(!ok())return;me.skate={a,t:8};await wait(8500)},
+   async()=>{toast("🎅 Santa's House");await walkTo(me,-17.2,-5.8);if(!ok())return;me.face(-20.5,-7.2);me.say('สวัสดีค่ะซานต้า!');await wait(3500)},
+   async()=>{toast('☕ ร้าน Hot Cocoa');await walkTo(me,SPOTS.cocoa.x,SPOTS.cocoa.z);if(!ok())return;me.face(-11,-5);me.say('ร้านนี้หอมโกโก้มาก');await wait(3000)},
+   async()=>{toast('👑 เวทีแฟชั่นโชว์');await walkTo(me,0,-8.6);if(!ok())return;me.face(0,-16);me.say('เวทีสวยจัง');await wait(3000)}];
+  for(let i=0;ok();i=(i+1)%steps.length)await steps[i]()}
+$('#tourBtn').onclick=()=>{if(tourOn){stopTour();return}tourOn=true;$('#tourBtn').classList.add('on');toast('🚶 เริ่มเที่ยวงานอัตโนมัติ — กดอีกครั้งหรือเดินเองเพื่อหยุด');tour()};
+let photoBusy=false;
+function actPhoto(c,other){if(photoBusy){c.say('รอคิวถ่ายรูปนะ');if(c===me)toast('Photobooth กำลังมีคนถ่ายอยู่ รอสักครู่นะ');return}photoBusy=true;const grp=[c];
+  if(Array.isArray(other)){other.forEach(o=>{if(o&&o!==c&&chars.includes(o)&&!grp.includes(o)&&grp.length<4)grp.push(o)})}
+  else{if(other&&other!==c)grp.push(other);const near=chars.filter(x=>!grp.includes(x)&&x.kind!=='npc'&&x.p.distanceTo(BOOTH)<6).slice(0,2);grp.push(...near)}
+  const xs=grp.length===1?[0]:grp.length===2?[-.72,.72]:grp.map((_,i)=>-1.4+i*2.8/(grp.length-1));let arrived=0;
+  if(grp.includes(me))toast(`📸 Photobooth: ${grp.map(g=>g.name).join(' & ')}`);
+  grp.forEach((g,i)=>{busy(g);g.inPhoto=true;g.sp0=g.speed;g.speed=Math.max(g.sp0,2.6);g.goto(xs[i],16.4,()=>{g.root.rotation.y=Math.PI;g.say(pick(['ยิ้ม~','ชีส!','✌️','💖']),2);arrived++})});
+  if(grp.includes(me))focus(me,32,'booth');const t0=Date.now();
+  const wait=setInterval(()=>{if(arrived>=grp.length||Date.now()-t0>32000){clearInterval(wait);grp.forEach(g=>{g.root.rotation.y=Math.PI;g.setHappy(true)});if(grp.length>1)hearts(V(0,0,16.4));(grp.includes(me)?countdown:f=>setTimeout(f,1500))(()=>{snapBooth(grp);grp.forEach(g=>{busy(g,false);g.inPhoto=false;g.speed=g.sp0});photoBusy=false})}},200)}
+let parade=null;
+function startParade(){if(parade)return;parade={t:30,a:0};const list=chars.slice();list.forEach((c,i)=>{c.busy=true;c.skate=null;standUp(c);c.target=null;c.cb=null;c.pi=i/list.length*TAU});toast('🎺 ขบวนพาเหรดคริสต์มาสเริ่มแล้ว!');[523,659,784].forEach((f,i)=>setTimeout(()=>sfx(f),i*200))}
+
+/* ---------- photos ---------- */
+const photos=[];
+function compose(names){
+  const src=renderer.domElement,w=src.width,h=src.height,s=Math.min(w,h);
+  const cv=document.createElement('canvas');cv.width=1200;cv.height=1500;const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1500);g.addColorStop(0,'#ffd1df');g.addColorStop(1,'#f37aa0');x.fillStyle=g;x.fillRect(0,0,1200,1500);
+  x.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<110;i++){x.beginPath();x.arc(R(0,1200),R(0,1500),R(2,7),0,TAU);x.fill()}
+  x.fillStyle='#fff';rr(x,44,44,1112,1112,30);x.fill();x.strokeStyle='#f3c35b';x.lineWidth=6;rr(x,54,54,1092,1092,24);x.stroke();
+  x.save();rr(x,70,70,1060,1060,18);x.clip();x.drawImage(src,(w-s)/2,(h-s)/2,s,s,70,70,1060,1060);x.restore();
+  x.font='80px serif';x.textAlign='center';x.fillText('🎀',96,104);x.fillText('🎀',1104,104);
+  x.font='84px Pacifico, cursive';x.lineWidth=14;x.strokeStyle='#fff';x.strokeText('Christmas Market',600,1268);x.fillStyle='#c8396a';x.fillText('Christmas Market',600,1268);
+  x.fillStyle='#fff';x.font='700 48px Mali, sans-serif';x.fillText('♥ '+names.join(' & ').slice(0,40)+' ♥',600,1352);
+  x.font='500 30px Mali, sans-serif';x.fillText(new Date().toLocaleDateString('th-TH',{dateStyle:'long'})+'  •  Merry Christmas & Happy New Year',600,1420);
+  const url=cv.toDataURL('image/png');photos.unshift({url,names});renderAlbum();return url}
+function shoot(cam,names,show=true){showAll(false);const sv=studio&&cam===camera;if(sv)camera.clearViewOffset();const a=cam.aspect;cam.aspect=camera.aspect;cam.updateProjectionMatrix();renderer.render(scene,cam);const u=compose(names);if(sv)studioView();cam.aspect=a;cam.updateProjectionMatrix();showAll(true);if(show){flash();sfx(1568);openPhoto(u)}else feed('Photobooth',`${names.join(' & ')} ถ่ายรูปคู่แล้ว 📸`,true)}
+function snapBooth(grp){shoot(photoCam,grp.map(g=>g.name),grp.includes(me))}
+function showAll(v){chars.forEach(c=>{if(c.bub)c.bub.visible=v})}
+function flash(){const f=$('#flash');f.style.transition='none';f.style.opacity=.9;requestAnimationFrame(()=>{f.style.transition='opacity .6s';f.style.opacity=0})}
+function countdown(cb){const el=$('#count');let n=3;const step=()=>{if(n===0){el.style.opacity=0;cb();return}el.textContent=n;el.style.opacity=1;sfx(880);n--;setTimeout(step,700)};step()}
+function renderAlbum(){$('#galEmpty').style.display=photos.length?'none':'block';const gal=$('#gal');gal.innerHTML='';photos.slice(0,24).forEach(p=>{const b=document.createElement('button');const im=document.createElement('img');im.src=p.url;im.alt='รูป '+p.names.join(', ');b.appendChild(im);b.onclick=()=>openPhoto(p.url);gal.appendChild(b)})}
+function openPhoto(u){$('#mImg').src=u;$('#modal').classList.add('on')}
+$('#mClose').onclick=()=>$('#modal').classList.remove('on');
+$('#shot').onclick=()=>openPhotoPicker();
+
+/* ---------- audio ---------- */
+let ac=null,musicOn=false,musicT=null;
+function sfx(f,d=.5,v=.08){if(!ac)return;const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);o2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+d);o2.stop(t+d)}
+const MEL=[659,784,880,784,659,587,523,587,659,659,587,523,440,523,587,0,659,784,880,1046,988,880,784,659,698,659,587,523,587,523,0,0];
+const BASS=[131,0,196,0,175,0,196,0,131,0,196,0,147,0,196,0];
+function music(on){musicOn=on;$('#music').classList.toggle('on',on);clearInterval(musicT);if(!on||!ac)return;let i=0;
+  musicT=setInterval(()=>{const n=MEL[i%MEL.length];if(n)sfx(n,.55,.045);if(i%2===0){const b=BASS[(i/2)%BASS.length];if(b)sfx(b,.8,.04)}i++},300)}
+$('#music').onclick=()=>music(!musicOn);
+
+/* ---------- UI: toast, feed, wish ---------- */
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),3000)}
+function feed(name,text,sys){const f=$('#feed');const d=document.createElement('div');d.className='m'+(sys?' sys':'');const b=document.createElement('b');b.textContent=name;d.append(b,document.createTextNode(text));f.appendChild(d);while(f.children.length>12)f.firstChild.remove()}
+let wishT;function showWish(who,t){$('#wishWho').textContent=`💌 คำอวยพรจาก ${who}`;$('#wishTxt').textContent=t;$('#wish').classList.add('on');clearTimeout(wishT);wishT=setTimeout(()=>$('#wish').classList.remove('on'),7000)}
+
+/* ---------- commands (LIVE comment parser) ---------- */
+function matchLook(t){for(const k in LOOKS)if(LOOKS[k].some(w=>t.includes(w)))return k;return null}
+function nearestOther(c){let b=null,d=1e9;chars.forEach(x=>{if(x!==c){const e=x.p.distanceTo(c.p);if(e<d){d=e;b=x}}});return b}
+function command(user,text){text=String(text).trim();user=String(user).trim().slice(0,14);if(!text||!user)return;feed(user,text);
+  const t=text.toLowerCase();let c=byName(user);const join=/^(เข้าร่วม|join)/.test(t);
+  if(!c){c=spawnViewer(user);if(join)return}else if(join){c.say('อยู่ในตลาดแล้วจ้า!');return}
+  const at=(text.match(/@(\S+)/)||[])[1],other=at?byName(at):null;
+  if(/^(ชุด|แต่งเป็น|แต่งตัวเป็น|costume|outfit)/.test(t)){const k=matchLook(t.replace(/^(ชุด|แต่งเป็น|แต่งตัวเป็น)/,''));if(k)return actDress(c,k)}
+  if(/^ไฟ/.test(t)){const FX={'วิ่ง':'chase','กระพริบ':'twinkle','สายรุ้ง':'rainbow','คลื่น':'wave','หายใจ':'breathe','นิ่ง':'steady'},PL={'ชมพู':'pink','ทอง':'gold','ฟ้า':'ice','หลากสี':'multi','วอร์ม':'warm','เหลือง':'warm'};let ch=0;
+    for(const k in FX)if(t.includes(k)){TS.lights.fx=FX[k];ch=1}for(const k in PL)if(t.includes(k)){TS.lights.pal=PL[k];TS.lights.on=true;buildLights();ch=1}if(ch){feed('ต้นคริสต์มาส',`${c.name} เปลี่ยนไฟต้นคริสต์มาส ✨`,true);syncStudio();return}}
+  if(/^ธีม/.test(t)){const M={'ชมพู':'pink','คลาสสิก':'classic','หิมะ':'winter','ลูกกวาด':'candy','น้ำเงิน':'royal','ทอง':'royal','นางฟ้า':'angel'};for(const k in M)if(t.includes(k)){if(clock.elapsedTime-lastTheme<30){c.say('รอแป๊บนะ~');return}lastTheme=clock.elapsedTime;applyTheme(M[k],true,true);snapUndo();feed('ต้นคริสต์มาส',`${c.name} เปลี่ยนธีมต้นไม้เป็น ${THEMES[M[k]].n}`,true);return}}
+  if(/^(อวยพร|wish)/.test(t))return actWish(c,text.replace(/^(อวยพร|wish)\s*/i,'')||'Merry Christmas!');
+  if(/ของขวัญ|gift/.test(t))return actGift(c,other||nearestOther(c));
+  if(/ถ่ายรูป|photo/.test(t)){const ats=[...text.matchAll(/@(\S+)/g)].map(m=>byName(m[1])).filter(Boolean);return actPhoto(c,ats.length?ats:other)}
+  if(/นั่ง|ม้านั่ง|bench|date/.test(t))return actBench(c,other);
+  if(/ป๊อปคอร์น|ป๊อบคอร์น|popcorn/.test(t))return actBuy(c,'popcorn');
+  if(/ชาไทย|thai ?tea/.test(t))return actBuy(c,'thaitea');
+  if(/มัทฉะ|มัจฉะ|matcha|ชาเขียว/.test(t))return actBuy(c,'matcha');
+  if(/ช็อกโกแลต|ช็อคโกแลต|chocolate/.test(t))return actBuy(c,'cocoa');
+  if(/^ขอหนัง/.test(t)){const i=MOVIES.findIndex(m=>m.k.some(k=>t.includes(k)));if(i<0){c.say('หนังมี: ซานต้า ตุ๊กตาหิมะ ขนมปังขิง เพนกวิน ปีใหม่');return}if(clock.elapsedTime-lastSwitch<20){c.say('รอรอบหน้านะ~');return}return setMovie(i,c.name)}
+  if(/ดูหนัง|โรงหนัง|เลิฟซีท|cinema|movie/.test(t))return actCinema(c,other);
+  if(/ปรบมือ|clap|👏/.test(t))return react(c,'👏');if(/หัวเราะ|555|ฮา|lol/.test(t))return react(c,'😂');if(/หัวใจ|love|❤/.test(t))return react(c,'❤️');if(/ว้าว|wow/.test(t))return react(c,'😮');
+  if(/แฟชั่น|fashion|ขึ้นเวที/.test(t))return actFashion(c);
+  if(/โกโก้|cocoa|คาเฟ่/.test(t))return actCocoa(c);
+  if(/คุกกี้|cookie/.test(t))return actCookie(c);
+  if(/ขนม|มัฟฟิน|pastry/.test(t))return actPastry(c);
+  if(/สเก็ต|skate/.test(t))return actSkate(c);
+  if(/เล่นหิมะ|ปั้น|snow/.test(t))return actSnow(c);
+  if(/แต่งต้น|decorate/.test(t))return actDecorate(c);
+  if(/พาเหรด|parade/.test(t))return startParade();
+  if(/เที่ยว|เดินเล่น/.test(t))return actWander(c);
+  if(/^(หญิง|girl)/.test(t)){c.o.gender='f';c.rebuild();return}if(/^(ชาย|boy)/.test(t)){c.o.gender='m';c.rebuild();return}if(/^(ไม่ระบุ|nb)/.test(t)){c.o.gender='n';c.rebuild();return}
+  if(/กระโดด|jump/.test(t)){jump(c);setTimeout(()=>jump(c),700);c.say('ฮึบ! 🐰',1.5);return}
+  c.say(text)}
+const CHIPS=['เข้าร่วม','กระโดด','ไฟวิ่ง','ไฟสายรุ้ง','ธีมหิมะ','ปรบมือ','หัวเราะ','ส่งหัวใจ','ขอหนัง เพนกวิน','ซื้อป๊อปคอร์น','ชาไทย','มัทฉะ','ช็อกโกแลตร้อน','ดูหนัง @','ชุดซานต้า','ชุดชมพู','ชุดกวาง','แต่งต้นคริสต์มาส','ส่งของขวัญ @','ถ่ายรูป @','นั่งม้านั่ง @','เดินแฟชั่น','ซื้อโกโก้','ทำคุกกี้','เล่นหิมะ','เล่นสเก็ต','อวยพร ขอให้','พาเหรด'];
+CHIPS.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=v.endsWith('@')?v+'ชื่อ':v.endsWith('ขอให้')?v+'…':v;
+  b.onclick=()=>{if(v.endsWith('@')||v.endsWith('ขอให้')){const self=byName($('#vName').value);$('#vText').value=v+(v.endsWith('@')?(nearestOther(self||me)||me).name:' ');$('#vText').focus()}else command($('#vName').value,v)};$('#chips').appendChild(b)});
+$('#cmdForm').onsubmit=e=>{e.preventDefault();command($('#vName').value,$('#vText').value);$('#vText').value=''};
+$('#giftBtn').onclick=()=>actGift(me,nearestOther(me));
+
+/* simulated viewers */
+const BOTN=['หมูกรอบ','น้องมะลิ','Pooh_88','ครูแอน','Snowy','ต้าร์','JingleJin','ปลาทู','Mochi','บัวลอย','Kitty_K','โอ๊ต'];
+const BOTC=['กระโดด','ไฟกระพริบ','ไฟวิ่ง','ไฟสายรุ้ง','ไฟชมพู','แต่งต้นคริสต์มาส','แต่งต้นคริสต์มาส','ปรบมือ','หัวเราะ','ส่งหัวใจ','ว้าว','ขอหนัง ตุ๊กตาหิมะ','ขอหนัง ปีใหม่','ซื้อป๊อปคอร์น','ชาไทย','มัทฉะ','ช็อกโกแลตร้อน','ดูหนัง','ดูหนัง','ชุดซานต้า','ชุดกวาง','ชุดชมพู','ชุดกุหลาบ','ชุดครีม','ชุดเอลฟ์','ชุดนางฟ้า','ชุดหมีขาว','ชุดตุ๊กตาหิมะ','แต่งต้นคริสต์มาส','ซื้อโกโก้','ทำคุกกี้','เล่นหิมะ','เล่นสเก็ต','เดินแฟชั่น','ถ่ายรูป','ส่งของขวัญ','นั่งม้านั่ง','อวยพร ขอให้ทุกคนมีความสุข','อวยพร ขอให้สอบติดนะ','อวยพร Merry Christmas ทุกคน','น่ารักมากเลย'];
+let bots=true,botT=4;
+
+/* ---------- activity panel ---------- */
+const ACTS=[['📝','English Quiz A1–C1',()=>qzOpen()],['🎄','สตูดิโอแต่งต้นคริสต์มาส',()=>enterStudio()],['🎁','ส่งของขวัญ',()=>actGift(me,nearestOther(me))],['📷','ถ่ายรูป Photobooth',()=>openPhotoPicker()],
+  ['🍿','ป๊อปคอร์น & เครื่องดื่ม',()=>openSheet('menu')],['🎬','โรงหนังกลางแจ้ง',()=>openSheet('cinema')],['☕','ร้านโกโก้ / ขนม',()=>Math.random()<.6?actCocoa(me):actPastry(me)],['🍪','ทำคุกกี้ขนมปังขิง',()=>actCookie(me)],['⛸️','เล่นสเก็ตน้ำแข็ง',()=>actSkate(me)],
+  ['⛄','เล่นหิมะ / ปั้นตุ๊กตาหิมะ',()=>actSnow(me)],['👗','เดินแฟชั่นโชว์',()=>actFashion(me)],['💕','ม้านั่งคู่รัก',()=>actBench(me,nearestOther(me))],['🗺️','เที่ยวตลาด',()=>actWander(me)]];
+ACTS.forEach(([i,n,f])=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<i>${i}</i>`;b.append(n);b.onclick=()=>{f();$('#acts').classList.remove('on')};$('#acts').appendChild(b)});
+$('#actsTog').onclick=()=>$('#acts').classList.toggle('on');
+
+/* ---------- dress UI ---------- */
+function tiles(el,items,cur,onPick){el.innerHTML='';items.forEach(([k,n,col])=>{const b=document.createElement('button');b.className='tile'+(k===cur?' on':'');b.type='button';
+  if(col!=null){const d=document.createElement('span');d.className='dot';d.style.background='#'+col.toString(16).padStart(6,'0');b.appendChild(d)}b.append(n);b.onclick=()=>onPick(k);el.appendChild(b)})}
+function swatches(el,arr,cur,onPick){el.innerHTML='';arr.forEach(c=>{const b=document.createElement('button');b.type='button';b.className=c===cur?'on':'';b.style.background='#'+c.toString(16).padStart(6,'0');b.setAttribute('aria-label','สี');b.onclick=()=>onPick(c);el.appendChild(b)})}
+function syncDress(){const o=me.o;$('#pName').value=me.name;const re=()=>{me.rebuild();saveMe();syncDress()};
+  tiles($('#gender'),[['f','หญิง'],['m','ชาย'],['n','ไม่ระบุ']],o.gender,k=>{o.gender=k;re()});
+  tiles($('#faceSel'),[[false,'ตาโตวิ้ง'],[true,'ยิ้มตาปิด']],!!o.happy,k=>{o.happy=k;re()});
+  swatches($('#skin'),SKINS,o.skin,c=>{o.skin=c;re()});
+  swatches($('#hair'),HAIRS,o.hair,c=>{o.hair=c;re()});
+  tiles($('#outfits'),Object.entries(OUTFITS).map(([k,v])=>[k,v.n,v.main]),o.costume?null:o.outfit,k=>actDress(me,k));
+  tiles($('#costumes'),Object.entries(COSTUMES).map(([k,v])=>[k,v.n,v.main]),o.costume,k=>actDress(me,k))}
+$('#pName').onchange=e=>{if(acct){e.target.value=me.name;return}const v=e.target.value.trim().slice(0,14);if(v&&!byName(v)){me.name=v;me.setLabel();saveMe()}else e.target.value=me.name};
+/* photo friend picker */
+let phSel=[];
+function openPhotoPicker(){phSel=phSel.filter(c=>chars.includes(c)&&c!==me);$('#phSearch').value='';openSheet('photo');renderPhoto()}
+function renderPhoto(){const q=$('#phSearch').value.trim().toLowerCase(),el=$('#phList');el.innerHTML='';
+  const others=chars.filter(c=>c!==me&&(!q||c.name.toLowerCase().includes(q)));const online=others.filter(c=>c.kind!=='npc'),npc=others.filter(c=>c.kind==='npc');
+  const sec=(t,cls)=>{const h=document.createElement('div');h.className='phSec';h.innerHTML=`<span class="dot ${cls}"></span>`;h.append(t);el.appendChild(h)};
+  const row=c=>{const on=phSel.includes(c),b=document.createElement('button');b.type='button';b.className='phRow';b.setAttribute('aria-pressed',on);b.disabled=!on&&phSel.length>=3;
+    const st=c.sit?'กำลังนั่งพัก':c.skate?'กำลังเล่นสเก็ต':c.inPhoto?'กำลังถ่ายรูป':c.target?'กำลังเดินเที่ยว':'อยู่ในตลาด';
+    const t=document.createElement('span');t.textContent=(c.kind==='npc'?'':'🟢 ')+c.name;const sm=document.createElement('small');sm.textContent=(c.kind==='npc'?'ชาวตลาด (NPC) • ':'ออนไลน์ • ')+st;t.appendChild(sm);
+    b.append(t);const ck=document.createElement('span');ck.className='ck';b.appendChild(ck);b.onclick=()=>{phSel=on?phSel.filter(x=>x!==c):[...phSel,c];renderPhoto()};el.appendChild(b)};
+  sec(`ออนไลน์ตอนนี้ ${online.length} คน`,'');if(online.length)online.forEach(row);else{const p=document.createElement('p');p.className='note';p.style.margin='0 0 6px';p.textContent=q?'ไม่พบเพื่อนที่ออนไลน์ชื่อนี้':'ยังไม่มีเพื่อนออนไลน์ เมื่อผู้ชม LIVE พิมพ์ “เข้าร่วม” จะขึ้นที่นี่';el.appendChild(p)}
+  if(npc.length){sec(`ชาวตลาด (NPC) ${npc.length} คน`,'npc');npc.forEach(row)}
+  $('#phPicked').textContent=phSel.length?`เลือกแล้ว ${phSel.length}/3: ${phSel.map(c=>c.name).join(', ')}`:'เลือกเพื่อนได้สูงสุด 3 คน (ถ่ายรวมกับคุณได้ 4 คน)';
+  $('#phGo').textContent=phSel.length?`📸 ไปถ่ายรูปกับ ${phSel.length} คน`:'📸 เลือกเพื่อนก่อน หรือกดถ่ายคนเดียว';$('#phGo').disabled=!phSel.length;$('#phGo').style.opacity=phSel.length?1:.5}
+$('#phSearch').oninput=renderPhoto;
+$('#phGo').onclick=()=>{if(!phSel.length)return;stopTour();const sel=phSel.slice();closeSheets();actPhoto(me,sel)};
+$('#phSolo').onclick=()=>{stopTour();closeSheets();actPhoto(me,[])};
+$('#phView').onclick=()=>{closeSheets();shoot(camera,[me.name])};
+function renderFriends(){const el=$('#flist');el.innerHTML='';chars.filter(c=>c!==me).sort((a,b)=>(a.kind==='npc')-(b.kind==='npc')).forEach(c=>{const r=document.createElement('div');r.className='fr';
+  const n=document.createElement('b');n.textContent=(c.kind==='viewer'?'🔴 ':'')+c.name;r.appendChild(n);
+  [['🎁',()=>actGift(me,c)],['📷 คู่',()=>actPhoto(me,c)],['💕 นั่ง',()=>actBench(me,c)],['🎬',()=>actCinema(me,c)]].forEach(([t,f])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;r.appendChild(b)});el.appendChild(r)})}
+
+/* sheets */
+function closeSheets(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));document.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('on'))}
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.dataset.s==='admin'&&!adminOn){openLock(()=>b.click());return}if(b.dataset.s==='admin')renderAccs();const id='#sh-'+b.dataset.s,on=$(id).classList.contains('on');closeSheets();if(!on){$(id).classList.add('on');document.querySelectorAll(`[data-s=${b.dataset.s}]`).forEach(x=>x.classList.add('on'));if(b.dataset.s==='friends')renderFriends()}});
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeSheets);
+function openSheet(n){closeSheets();$('#sh-'+n).classList.add('on');if(n==='cinema'){renderMovies();updNow()}}
+function renderMovies(){const g=$('#movieGrid');if(!g)return;g.innerHTML='';MOVIES.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.className='tile'+(i===movieI?' on':'');b.textContent=(i===movieI?'▶ ':'')+m.th;b.onclick=()=>setMovie(i);g.appendChild(b)})}
+function updNow(){const m=MOVIES[movieI];$('#nowTitle').textContent='🎬 กำลังฉาย: '+m.n;const l=Math.max(0,MOVIE_LEN-movieT|0);$('#nowLeft').textContent=`${m.th} • เหลือ ${Math.floor(l/60)}:${String(l%60).padStart(2,'0')} แล้วต่อด้วย “${MOVIES[(movieI+1)%MOVIES.length].th}”`}
+$('#cSolo').onclick=()=>{stopTour();actCinema(me);closeSheets()};
+$('#cLove').onclick=()=>{stopTour();actCinema(me,nearestOther(me));closeSheets()};
+$('#cCam').onclick=()=>setCam(camMode==='cinema'?'auto':'cinema');
+[['👏','ปรบมือ'],['😂','หัวเราะ'],['❤️','หัวใจ'],['😮','ว้าว']].forEach(([e,n])=>{const b=document.createElement('button');b.type='button';b.className='tile';b.textContent=e+' '+n;b.onclick=()=>react(me,e);$('#reactRow').appendChild(b)});
+[['cocoa','☕','Hot Chocolate','ช็อกโกแลตร้อน + วิปครีม'],['thaitea','🧡','ชาไทย','หวานมัน หอมชา'],['matcha','🍵','มัทฉะลาเต้','ชาเขียวญี่ปุ่น'],['popcorn','🍿','ป๊อปคอร์น','ถังลายแดงขาว']].forEach(([k,i,n,d])=>{
+  const b=document.createElement('button');b.type='button';b.className='tile';b.innerHTML=`<i>${i}</i>`;b.append(n);const sm=document.createElement('small');sm.textContent=d;b.appendChild(sm);b.onclick=()=>{stopTour();actBuy(me,k);closeSheets()};$('#menuGrid').appendChild(b)});
+
+/* admin */
+let camMode='auto',prevCam='auto';
+$('#aTitle').oninput=e=>$('#logo .p').textContent=e.target.value||'Online LIVE';
+$('#aNpc').oninput=e=>setNpc(+e.target.value);
+$('#aSnow').oninput=e=>{snowAmt=e.target.value/100;snowGeo.setDrawRange(0,Math.floor(SN*snowAmt))};
+$('#aCam').onchange=e=>setCam(e.target.value);
+$('#aBots').onchange=e=>bots=e.target.checked;
+$('#aFw').onchange=e=>fireworks=e.target.checked;
+$('#aLbl').onchange=e=>{showLabels=e.target.checked;chars.forEach(c=>c.lbl.visible=showLabels)};
+$('#aParade').onclick=startParade;
+$('#aClear').onclick=()=>{snapUndo();wishCards.splice(0).forEach(kill);clearDecos();toast('ล้างเรียบร้อย')};
+$('#aObs').onclick=()=>{document.body.classList.add('obs');closeSheets();toast('โหมด OBS — กด H เพื่อแสดงแผง')};
+function setCam(m){if(m!==camMode&&(m==='top'||m==='cine')&&camMode!=='top'&&camMode!=='cine')prevCam=camMode;camMode=m;$('#aCam').value=m;$('#mapBtn').classList.toggle('on',m==='top');$('#cineBtn').classList.toggle('on',m==='cine');document.body.classList.toggle('cine',m==='cine');shotT=99}
+$('#mapBtn').onclick=()=>setCam(camMode==='top'?prevCam:'top');
+$('#cineBtn').onclick=()=>setCam(camMode==='cine'?prevCam:'cine');
+const SHOTS=[[V(-7,1.1,9),V(7,1.6,9),V(0,5,0)],[V(-5,2.2,-1),V(-6,2.4,-3.2),V(-11,1.8,-5)],[V(8,2.6,-2),V(10.5,3.4,-4),V(22,8,-24)],[V(12.5,3,5.5),V(13.5,3.4,1.5),V(25,3.2,1.5)],
+  [V(-10,2,9.5),V(-11.5,2.6,12.5),V(-17,.8,15)],[V(-12,1.8,-3.5),V(-13.5,2.6,-5.5),V(-20.5,3.2,-11)],[V(-3.5,2.2,9),V(3.5,2.2,9),V(0,2.3,17)],[V(5,1.8,-6),V(-5,1.8,-6),V(0,2.6,-16)],
+  [V(12,2.2,-3),V(13,2.5,-6),V(19,2.5,-11)],[V(0,22,30),V(22,18,20),V(0,0,0)]];
+let shotI=0,shotT=99;
+
+/* ---------- Christmas Tree Studio ---------- */
+const SC={yaw:.35,pitch:.14,dist:15.5,h:4.3,auto:false};const tool={k:'ball',c:0xff8fb3,s:1,f:'gloss',erase:false};let ghost=null,dimOn=false,showOn=false,lastTheme=-99;
+const DITEMS=[['ball','🔴 ลูกบอล'],['bow','🎀 โบว์'],['star','⭐ ดาว'],['bell','🔔 กระดิ่ง'],['cane','🍬 ไม้เท้าลูกกวาด'],['lolli','🍭 อมยิ้ม'],['ginger','🍪 ขนมปังขิง'],['flake','❄️ เกล็ดหิมะ'],['heart','💗 หัวใจ'],['gift','🎁 ของขวัญ']];
+const DCOLS=[0xd62f45,0xb81f3a,0xff6f9b,0xff8fb3,0xffd6e6,0xffffff,0xf3c35b,0xd9b45a,0x9fd8ff,0x6aa8ff,0x7cf0a8,0x2f7a52,0xb48cff,0x2a2230];
+function studioView(){if(!studio){camera.clearViewOffset();return}const w=innerWidth,h=innerHeight;if(w>760)camera.setViewOffset(w,h,Math.min(190,w*.14),0,w,h);else camera.setViewOffset(w,h,0,h*.2,w,h)}
+function enterStudio(){studio=true;studioView();stopTour();closeSheets();if(camMode==='cine')setCam('auto');document.body.classList.add('studio');chars.forEach(c=>c.root.visible=false);$('#studio').classList.add('on');syncStudio();makeGhost();sfx(784);toast('🎄 ยินดีต้อนรับสู่สตูดิโอแต่งต้นคริสต์มาส')}
+function exitStudio(){studio=false;studioView();document.body.classList.remove('studio');chars.forEach(c=>c.root.visible=true);$('#studio').classList.remove('on');if(ghost){scene.remove(ghost);ghost=null}if(dimOn)setDim(false);saveTree(true)}
+function setDim(on){dimOn=on;hemi.intensity=on?.42:.85;dl.intensity=on?.12:.5;treeLamp.intensity=on?2.4:1.6;treeLamp.distance=on?16:22;$('#stDim')&&$('#stDim').classList.toggle('on',on)}
+function makeGhost(){if(ghost){scene.remove(ghost);ghost=null}if(!studio||tool.erase)return;ghost=makeDeco({k:tool.k,c:tool.c,s:tool.s,f:tool.f,p:[0,-50,0]});
+  ghost.traverse(o=>{if(o.material){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.5;o.material.depthWrite=false}});ghost.visible=false;scene.add(ghost)}
+function rayFrom(e){ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),camera)}
+function findRoot(o){while(o&&!decos.includes(o))o=o.parent;return o}
+function studioHit(e){rayFrom(e);
+  if(tool.erase){const h=ray.intersectObjects(decos,true)[0];return h?{del:findRoot(h.object)}:null}
+  if(tool.k==='gift'){const hit=V(0,0,0);if(!ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),-.35),hit))return null;const r=Math.hypot(hit.x,hit.z);if(r<1.4||r>6)return null;const y=(r<3.95?.35:0)+.26*tool.s;return{p:[+hit.x.toFixed(3),+y.toFixed(3),+hit.z.toFixed(3)]}}
+  const h=ray.intersectObjects(treeSurf.filter(m=>m.visible),false)[0];if(!h||h.point.y<.9)return null;const n=V(h.point.x,0,h.point.z).normalize();const p=h.point.clone().addScaledVector(n,.1*tool.s);p.y=Math.min(p.y,7.7);
+  return{p:[+p.x.toFixed(3),+p.y.toFixed(3),+p.z.toFixed(3)]}}
+function studioHover(e){if(!ghost)return;const h=studioHit(e);if(h&&h.p){ghost.visible=true;ghost.position.fromArray(h.p);if(tool.k!=='gift')ghost.lookAt(h.p[0]*3,h.p[1],h.p[2]*3)}else ghost.visible=false}
+function studioPlace(e){const h=studioHit(e);if(!h)return;
+  if(h.del){snapUndo();const p=h.del.position;sparkle(V(p.x,p.y-1.3,p.z),0xffffff);removeDeco(h.del);sfx(420,.3,.05);return}
+  snapUndo();const d={k:tool.k,c:tool.c,s:tool.s,f:tool.f,p:h.p};if(tool.k==='gift')d.r=+R(0,3).toFixed(2);addDeco(d);sfx(pick([988,1046,1174,1318,1568]),.45,.06);sparkle(V(h.p[0],h.p[1]-1.3,h.p[2]),0xffe8a0)}
+function lightShow(){if(showOn)return;showOn=true;const prev=TS.lights.fx,wasDim=dimOn,wasOn=TS.lights.on;if(!wasOn){TS.lights.on=true;buildLights()}setDim(true);SC.auto=true;
+  ['chase','rainbow','wave','twinkle'].forEach((f,i)=>setTimeout(()=>TS.lights.fx=f,i*3500));[523,659,784,1046,1318,1568].forEach((f,i)=>setTimeout(()=>sfx(f,.7,.06),i*170));
+  for(let k=0;k<7;k++)setTimeout(firework,600+k*1700);toast('✨ โชว์ไฟต้นคริสต์มาส!');
+  setTimeout(()=>{TS.lights.fx=prev;showOn=false;SC.auto=false;if(!wasDim)setDim(false);if(!wasOn){TS.lights.on=false;buildLights()}syncStudio()},14500)}
+function hexOf(c){return'#'+c.toString(16).padStart(6,'0')}
+function syncStudio(){if(!$('#stItems'))return;const L=TS.lights;
+  tiles($('#stItems'),DITEMS,tool.erase?null:tool.k,k=>{tool.k=k;tool.erase=false;syncStudio();makeGhost()});
+  swatches($('#stCols'),DCOLS,tool.c,c=>{tool.c=c;$('#stColor').value=hexOf(c);syncStudio();makeGhost()});
+  tiles($('#stSize'),[[.7,'เล็ก'],[1,'กลาง'],[1.4,'ใหญ่'],[1.9,'จัมโบ้']],tool.s,v=>{tool.s=v;syncStudio();makeGhost()});
+  tiles($('#stFin'),[['gloss','เงา'],['matte','ด้าน'],['glitter','กลิตเตอร์'],['glow','เรืองแสง']],tool.f,v=>{tool.f=v;syncStudio();makeGhost()});
+  $('#stLon').checked=L.on;$('#stTurns').value=L.turns;$('#stN').value=L.n;$('#stGarT').value=TS.gar.turns;$('#stSnow').checked=TS.snow;
+  tiles($('#stPal'),[['warm','วอร์มไวท์'],['multi','หลากสี'],['pink','ชมพู'],['ice','ฟ้าน้ำแข็ง'],['gold','ทอง']],L.pal,v=>{snapUndo();L.pal=v;L.on=true;buildLights();syncStudio()});
+  tiles($('#stFx'),[['steady','ติดนิ่ง'],['twinkle','กระพริบ'],['chase','ไฟวิ่ง'],['wave','คลื่น'],['breathe','หายใจ'],['rainbow','สายรุ้ง']],L.fx,v=>{L.fx=v;syncStudio()});
+  tiles($('#stGar'),[['none','ไม่มี'],['tinsel','กลิตเตอร์'],['beads','สายมุก'],['ribbon','ริบบิ้น']],TS.gar.style,v=>{snapUndo();TS.gar.style=v;buildGarland();syncStudio()});
+  swatches($('#stGarC'),[0xffffff,0xf3c35b,0xd9d9e8,0xff8fb3,0xd62f45,0x9fd8ff,0x7cf0a8],TS.gar.c,c=>{snapUndo();TS.gar.c=c;buildGarland();syncStudio()});
+  tiles($('#stTree'),Object.entries(TREEC).map(([k,v])=>[k,v[1],v[0]]),TS.tree,v=>{snapUndo();TS.tree=v;applyTreeColor();syncStudio()});
+  tiles($('#stTop'),[['star','⭐ ดาว'],['bow','🎀 โบว์ใหญ่'],['heart','💗 หัวใจ'],['flake','❄️ เกล็ดหิมะ'],['angel','👼 นางฟ้า']],TS.topper,v=>{snapUndo();TS.topper=v;buildTopper();syncStudio()});
+  swatches($('#stTopC'),[0xffe066,0xff6f9b,0xffffff,0x9fd8ff,0xd62f45,0xf3c35b],TS.topC,c=>{snapUndo();TS.topC=c;buildTopper();syncStudio()});
+  tiles($('#stTheme'),Object.entries(THEMES).map(([k,v])=>[k,v.n]),TS.theme,k=>applyTheme(k));
+  $('#stErase').classList.toggle('on',tool.erase);$('#stDim').classList.toggle('on',dimOn);$('#stAuto').classList.toggle('on',SC.auto);updDecoCount()}
+document.querySelectorAll('#stTabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#stTabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('#stPanel [data-p]').forEach(p=>p.classList.toggle('on',p.dataset.p===b.dataset.t))});
+$('#stColor').oninput=e=>{tool.c=parseInt(e.target.value.slice(1),16);syncStudio();makeGhost()};
+$('#stLon').onchange=e=>{snapUndo();TS.lights.on=e.target.checked;buildLights()};
+$('#stTurns').onchange=e=>{snapUndo();TS.lights.turns=+e.target.value;buildLights()};
+$('#stN').onchange=e=>{snapUndo();TS.lights.n=+e.target.value;buildLights()};
+$('#stGarT').onchange=e=>{snapUndo();TS.gar.turns=+e.target.value;buildGarland()};
+$('#stSnow').onchange=e=>{snapUndo();TS.snow=e.target.checked;applyTreeColor()};
+$('#stRand').onclick=()=>{snapUndo();autoFill(TS.theme,30);sfx(1046);toast('✨ สุ่มแต่งเพิ่มแล้ว')};
+$('#stGifts').onclick=()=>{snapUndo();autoGifts(TS.theme,6);sfx(988)};
+$('#stUndo').onclick=()=>{if(!undoStack.length){toast('ย้อนกลับไม่ได้แล้ว');return}restoreTree(JSON.parse(undoStack.pop()));sfx(600,.2,.05)};
+$('#stErase').onclick=()=>{tool.erase=!tool.erase;syncStudio();makeGhost();toast(tool.erase?'🧽 โหมดลบ: แตะชิ้นที่ต้องการเอาออก':'กลับสู่โหมดแขวนของ')};
+$('#stClear').onclick=()=>{snapUndo();clearDecos();toast('ล้างของแต่งทั้งหมดแล้ว (กดย้อนกลับได้)')};
+$('#stSave').onclick=()=>saveTree();$('#stLoad').onclick=()=>loadTree();
+$('#stShot').onclick=()=>{if(ghost)ghost.visible=false;shoot(camera,['ต้นคริสต์มาสของ '+me.name])};
+$('#stShow').onclick=lightShow;$('#stDim').onclick=()=>setDim(!dimOn);$('#stAuto').onclick=()=>{SC.auto=!SC.auto;syncStudio()};
+$('#stUp').onclick=()=>{SC.h=Math.min(7.6,SC.h+1)};$('#stDown').onclick=()=>{SC.h=Math.max(1.4,SC.h-1)};$('#stExit').onclick=exitStudio;
+$('#studioBtn').onclick=enterStudio;
+
+/* ---------- on-screen joystick & jump ---------- */
+const joy={x:0,y:0,id:null},jb=$('#joy'),jk=$('#joyKnob');
+function joyMove(e){const r=jb.getBoundingClientRect(),Rd=r.width/2;let x=(e.clientX-r.left-Rd)/Rd,y=(e.clientY-r.top-Rd)/Rd;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}
+  joy.x=Math.abs(x)<.15?0:x;joy.y=Math.abs(y)<.15?0:y;jk.style.transform=`translate(${x*Rd*.55}px,${y*Rd*.55}px)`}
+jb.addEventListener('pointerdown',e=>{joy.id=e.pointerId;try{jb.setPointerCapture(e.pointerId)}catch(_){}joyMove(e);e.preventDefault()});
+jb.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;jk.style.transform=''};
+jb.addEventListener('pointerup',joyEnd);jb.addEventListener('pointercancel',joyEnd);
+function jump(c){if(c.skate||(c.jy&&c.jy>.001)||(c===me&&(studio||qzOn)))return;if(c.sit){standUp(c);c.busy=false}c.vy=6.6;c.jy=.001;if(c===me){sfx(660,.18,.05);stopTour()}}
+$('#jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump(me);$('#jumpBtn').classList.add('p');setTimeout(()=>$('#jumpBtn').classList.remove('p'),120)});
+$('#jumpBtn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();jump(me)}});
+
+/* ---------- input: walk, camera ---------- */
+let camYaw=0,camPitch=.42,camDist=10;const keys={};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '&&!e.repeat&&e.target.tagName!=='BUTTON'&&$('#start').hidden){e.preventDefault();jump(me)}keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='h'&&!qzOn)document.body.classList.toggle('obs');if(e.key==='Escape'){if($('#modal').classList.contains('on'))$('#modal').classList.remove('on');else if(studio)exitStudio()}if(studio&&(e.key==='z'||e.key==='Z')&&(e.ctrlKey||e.metaKey))$('#stUndo').click()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const cv=$('#c');let drag=null;const ray=new THREE.Raycaster(),plane=new THREE.Plane(V(0,1,0),0);
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(studio&&(!drag||drag.m<=6))studioHover(e);if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;
+  if(drag.m>6){if(studio){SC.yaw-=dx*.006;SC.pitch=Math.min(1.1,Math.max(-.15,SC.pitch+dy*.004))}else{camYaw-=dx*.006;camPitch=Math.min(1.25,Math.max(.12,camPitch+dy*.004))}}});
+cv.addEventListener('pointerup',e=>{if(studio){if(drag&&drag.m<=6)studioPlace(e);drag=null;return}if(drag&&drag.m<=6){const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(m,camera);const hit=V(0,0,0);
+  if(ray.ray.intersectPlane(plane,hit)&&hit.length()<27){stopTour();busy(me,false);me.goto(hit.x,hit.z)}}drag=null});
+cv.addEventListener('wheel',e=>{if(studio){SC.dist=Math.min(20,Math.max(5,SC.dist+e.deltaY*.01));return}camDist=Math.min(24,Math.max(5,camDist+e.deltaY*.01))},{passive:true});
+
+/* ---------- loop ---------- */
+const OBST=[[0,0,4.1],[19,-11,3.8]];
+let frameN=0;const clock=new THREE.Clock();const camLook=V(0,2,0);let twk=0;
+function update(dt,t){
+  let kx=0,kz=0;if(keys.w||keys.arrowup)kz-=1;if(keys.s||keys.arrowdown)kz+=1;if(keys.a||keys.arrowleft)kx-=1;if(keys.d||keys.arrowright)kx+=1;
+  if(joy.x||joy.y){kx+=joy.x;kz+=joy.y}const kmag=Math.min(1,Math.hypot(kx,kz));
+  if((kx||kz)&&!parade&&!studio&&!qzOn){stopTour();me.target=null;me.cb=null;busy(me,false);standUp(me);const s=Math.sin(camYaw),c=Math.cos(camYaw);const dx=kx*c+kz*s,dz=-kx*s+kz*c,l=Math.hypot(dx,dz);
+    me.p.x+=dx/l*me.speed*dt*kmag;me.p.z+=dz/l*me.speed*dt*kmag;me.root.rotation.y=Math.atan2(dx,dz);me.walk+=dt*8*Math.max(.4,kmag)}
+  if(parade){parade.t-=dt;parade.a+=dt*.16;if(parade.t<=0){chars.forEach(c=>c.busy=false);parade=null;toast('ขบวนพาเหรดจบแล้ว เย้!')}}
+  for(const c of chars){
+    let moving=false;
+    if(parade){const a=parade.a+c.pi,tx=Math.cos(a)*9.5,tz=Math.sin(a)*9.5;const d=Math.hypot(tx-c.p.x,tz-c.p.z);if(d>.05){const st=Math.min(d,2.6*dt);c.p.x+=(tx-c.p.x)/d*st;c.p.z+=(tz-c.p.z)/d*st;c.root.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));moving=true}}
+    else if(c.skate){c.skate.a+=dt*1.1;c.skate.t-=dt;c.p.x=POND.x+Math.cos(c.skate.a)*3.3;c.p.z=POND.z+Math.sin(c.skate.a)*3.3;c.root.rotation.y=Math.atan2(-Math.sin(c.skate.a),Math.cos(c.skate.a));c.inner.rotation.z=.22;
+      if(c.skate.t<=0){c.skate=null;c.inner.rotation.z=0;c.busy=false;c.say('สนุกมาก!')}}
+    else if(c.target){const dx=c.target.x-c.p.x,dz=c.target.z-c.p.z,d=Math.hypot(dx,dz);
+      if(d<.15){c.target=null;const cb=c.cb;c.cb=null;cb&&cb()}else{let ux=dx/d,uz=dz/d;
+        for(const [ox,oz,orad] of OBST){const rx=c.p.x-ox,rz=c.p.z-oz,rc=Math.hypot(rx,rz);if(rc<orad+1.3&&(ux*-rx+uz*-rz)>0&&d>rc-orad){let tx=-rz/rc,tz=rx/rc;if(tx*dx+tz*dz<0){tx=-tx;tz=-tz}ux+=tx*1.6;uz+=tz*1.6;const l=Math.hypot(ux,uz);ux/=l;uz/=l}}
+        const st=Math.min(d,c.speed*dt);c.p.x+=ux*st;c.p.z+=uz*st;c.root.rotation.y=Math.atan2(ux,uz);moving=true}}
+    else if(c.kind!=='me'&&!c.busy){c.idleT-=dt;if(c.idleT<=0)idle(c)}
+    if(moving)c.walk+=dt*8;
+    if(!c.sit){const r=Math.hypot(c.p.x,c.p.z);if(r<4.1&&!c.skate){c.p.x*=4.1/Math.max(r,.01);c.p.z*=4.1/Math.max(r,.01)}
+      const cd=Math.hypot(c.p.x-19,c.p.z+11);if(cd<3.8){c.p.x=19+(c.p.x-19)*3.8/cd;c.p.z=-11+(c.p.z+11)*3.8/cd}
+      const r2=Math.hypot(c.p.x,c.p.z);if(r2>27){c.p.x*=27/r2;c.p.z*=27/r2}}
+    if(photoBusy&&!c.inPhoto&&Math.abs(c.p.x)<4.2&&c.p.z>11.8&&c.p.z<19){c.p.z=11.8;if(c.target&&c.target.z>11.8&&Math.abs(c.target.x)<4.2)c.target.z=10}
+    const isMov=moving||(c===me&&(kx||kz));
+    c.p.y+=(heightAt(c.p.x,c.p.z)-c.p.y)*Math.min(1,dt*12);
+    if(c.sit){c.inner.position.y=.18;c.inner.position.z=-.05;c.inner.rotation.z=0}
+    else{c.inner.position.y=isMov?Math.abs(Math.sin(c.walk))*.12:Math.sin(t*2+c.p.x)*.02;if(!c.skate)c.inner.rotation.z=isMov?Math.sin(c.walk)*.06:0}
+    if(c.jy){c.vy-=19*dt;c.jy+=c.vy*dt;if(c.jy<=0){c.jy=0;c.vy=0;sparkle(V(c.p.x,c.p.y-1.25,c.p.z),0xffffff);if(c===me)sfx(392,.15,.04)}c.inner.position.y+=c.jy;c.inner.scale.y=c.jy?1.06:1}
+    if(c.body.userData.star)c.body.userData.star.rotation.y+=dt*2;
+    if(c.hR&&c.htR!=='cookie'&&!isMov&&!c.skate){c.sipT=(c.sipT===undefined?R(1,4):c.sipT)-dt;if(c.sipT<0){c.sipT=R(3.5,7);const h=c.hR;tweens.push({t:0,d:1.2,f:k=>{const q=Math.sin(k*Math.PI);h.position.set(.5-.3*q,.88+.5*q,.26+.14*q);h.rotation.z=q*.7}})}}
+    if(c.hL&&!isMov&&!c.skate&&Math.random()<dt*.15){const h=c.hL;tweens.push({t:0,d:.8,f:k=>{const q=Math.sin(k*Math.PI);h.position.set(-.5+.15*q,.88+.25*q,.26+.1*q)}})}
+    if(c.bub){c.bubT-=dt;if(c.bubT<=0){kill(c.bub);c.bub=null;c.setHappy(false)}}
+  }
+  const p=snowGeo.attributes.position.array,n=Math.floor(SN*snowAmt);for(let i=0;i<n;i++){p[i*3+1]-=snowSpd[i]*dt;p[i*3]+=Math.sin(t+i)*.004;if(p[i*3+1]<0)p[i*3+1]=30}snowGeo.attributes.position.needsUpdate=true;
+  twk+=dt;if(twk>.35){twk=0;for(let i=0;i<10;i++){const b=pick(bulbs);b.material.color.setHex(pick(BC))}}
+  if(topG.userData.spin)topG.userData.spin.rotation.y+=dt*.8;lightsFx(t);frameN=(frameN||0)+1;if(frameN%2===0)drawScreen(t);
+  const pm=movieT;movieT+=dt;if(movieI===4&&pm%15<10&&movieT%15>=10){chars.filter(c=>c.sit&&c.sit.cine).forEach(c=>{c.say('Happy New Year! 🎉',3);emote(c,'🎉')});for(let k=0;k<4;k++)setTimeout(firework,k*300)}
+  if(movieT>MOVIE_LEN)setMovie(movieI+1);
+  if((frameN%30)===0)updNow();
+  for(const c of chars)if(c.sit&&c.sit.cine&&c.kind!=='me'&&Math.random()<dt*.09)emote(c,pick(MOVIES[movieI].emo));wheel.rotation.z+=dt*.08;gond.forEach(g=>{const a=g.userData.a+wheel.rotation.z;g.position.set(Math.cos(a)*10,Math.sin(a)*10-1,.4)});
+  spin.rotation.y+=dt*.5;spin.children.forEach((h,i)=>h.position.y=1.4+Math.sin(t*2+i)*.3);
+  window._santa.rotation.z=Math.sin(t*1.5)*.04;
+  if(fireworks){fwT-=dt;if(fwT<=0){fwT=R(2.5,6);firework()}}
+  for(let i=tweens.length-1;i>=0;i--){const w=tweens[i];w.t+=dt;const k=Math.min(1,w.t/w.d);w.f(k);if(k>=1){tweens.splice(i,1);w.end&&w.end()}}
+  if(bots){botT-=dt;if(botT<=0){botT=R(2.5,5.5);const name=pick(BOTN),c=byName(name);let txt=c?pick(BOTC):'เข้าร่วม';
+    if(/^(ถ่ายรูป|ส่งของขวัญ|นั่งม้านั่ง|ดูหนัง)$/.test(txt)&&Math.random()<.6){const o=pick(chars.filter(x=>x.name!==name));if(o)txt+=' @'+o.name}command(name,txt)}}
+  const fe=focusEv&&focusEv.until>t&&camMode==='auto'?focusEv:null;let pos,look;
+  if(studio){if(SC.auto)SC.yaw+=dt*.25;const sd=SC.dist*(camera.aspect<1?1.75:1);pos=V(Math.sin(SC.yaw)*Math.cos(SC.pitch)*sd,SC.h+Math.sin(SC.pitch)*sd,Math.cos(SC.yaw)*Math.cos(SC.pitch)*sd);look=V(0,SC.h,0)}
+  else if(fe&&fe.view==='booth'){pos=V(0,2.7,9.8);look=V(0,1.7,16.5)}
+  else if(fe&&fe.view==='bench'){const c0=fe.b.g.position,f=fe.b.front;const dx=f.x-c0.x,dz=f.z-c0.z,l=Math.hypot(dx,dz);pos=V(c0.x+dx/l*5.5,2.6,c0.z+dz/l*5.5);look=V(c0.x,1.2,c0.z)}
+  else if(fe&&fe.view==='stage'){pos=V(4.5,3.2,-5);look=V(fe.c.p.x,1.7,fe.c.p.z)}
+  else if(camMode==='cine'){shotT+=dt;if(shotT>8){shotT=0;shotI=(shotI+1)%SHOTS.length}const sh=SHOTS[shotI],k=shotT/8,e=k*k*(3-2*k);pos=sh[0].clone().lerp(sh[1],e);look=sh[2]}
+  else if(camMode==='cinema'||(fe&&fe.view==='cinema')){pos=V(11.2,5,1.5);look=V(25.2,2.4,1.5)}
+  else if(camMode==='orbit'){const a=t*.07;pos=V(Math.cos(a)*24,11,Math.sin(a)*24);look=V(0,3,0)}
+  else if(camMode==='top'){pos=V(0,34,26);look=V(0,0,2)}
+  else{if(tourOn&&!fe&&!me.sit){let d=(me.root.rotation.y+Math.PI)-camYaw;d=Math.atan2(Math.sin(d),Math.cos(d));camYaw+=d*Math.min(1,dt*.8);camPitch+=(.62-camPitch)*Math.min(1,dt)}
+    const tg=fe?fe.c:me;const d=fe?7.5:camDist;pos=V(tg.p.x+Math.sin(camYaw)*Math.cos(camPitch)*d,tg.p.y+1.3+Math.sin(camPitch)*d,tg.p.z+Math.cos(camYaw)*Math.cos(camPitch)*d);look=V(tg.p.x,tg.p.y+1.6,tg.p.z)}
+  if(camMode==='cine'&&!fe&&!studio){camera.position.copy(pos);camLook.copy(look)}else{camera.position.lerp(pos,Math.min(1,dt*2.2));camLook.lerp(look,Math.min(1,dt*3))}camera.lookAt(camLook);
+}
+function idle(c){c.idleT=R(3,8);const r=Math.random();
+  if(r<.4){const a=R(0,TAU),d=R(6,22);let x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(x)<4.5&&z>12)z=11;c.goto(x,z)}
+  else if(r<.46)actCocoa(c);else if(r<.54)actBuy(c,pick(['cocoa','thaitea','matcha','popcorn']));else if(r<.58)actPastry(c);else if(r<.62)actCookie(c);else if(r<.67&&decos.length<200)actDecorate(c);
+  else if(r<.73)actSkate(c);else if(r<.77)actSnow(c);else if(r<.82)actBench(c,pick(npcs));else if(r<.9)actCinema(c,Math.random()<.4?pick(npcs):null);else c.say(pick(['ไฟสวยจัง!','หนาวจังเลย','Merry Christmas!','อยากกินโกโก้','หิมะตกแล้ว~']))}
+function frame(){const dt=Math.min(clock.getDelta(),.05);update(dt,clock.elapsedTime);renderer.render(scene,camera);requestAnimationFrame(frame)}
+
+if(!loadTree(true))applyTheme('pink',true);
+setNpc(10);syncDress();saveMe();renderAlbum();updCount();
+feed('ระบบ','ยินดีต้อนรับสู่ตลาดคริสต์มาส! ผู้ชมจำลองกำลังพิมพ์คำสั่งเพื่อทดสอบ',true);
+camera.position.set(0,12,30);
+frame();
+const QZ={
+A1:{th:'เริ่มต้น',desc:'คำศัพท์พื้นฐานรอบตัวในวันคริสต์มาส',
+vocab:[
+['🎄 What is this?',['a Christmas tree','a candy cane','a bell','a stocking'],'🎄 คือ Christmas tree = ต้นคริสต์มาส'],
+['❄️ Snow is ___.',['white','red','hot','green'],'หิมะ (snow) มีสีขาว = white'],
+['🎁 We give ___ to our friends at Christmas.',['gifts','trees','chairs','shoes'],'gift = ของขวัญ เราให้ของขวัญเพื่อน ๆ'],
+['⛄ A man made of snow is a ___.',['snowman','snowball','snowflake','snowboard'],'snowman = ตุ๊กตาหิมะ (snow + man)'],
+['🦌 Santa\'s animals are ___.',['reindeer','cats','horses','dogs'],'reindeer = กวางเรนเดียร์ ที่ลากเลื่อนของซานต้า'],
+['🔔 It goes "ding-dong". It is a ___.',['bell','star','card','candle'],'bell = กระดิ่ง ส่งเสียง ding-dong'],
+['Christmas Day is on December ___.',['25th','1st','14th','31st'],'วันคริสต์มาสคือ 25 ธันวาคม (December 25th)'],
+['🧦 Children hang a ___ for Santa\'s gifts.',['stocking','hat','glove','scarf'],'stocking = ถุงเท้ายาวที่แขวนไว้รอของขวัญ'],
+['⭐ We put a ___ on top of the tree.',['star','cake','shoe','book'],'star = ดาว นิยมวางไว้บนยอดต้นคริสต์มาส'],
+['It is very ___ in winter.',['cold','hot','sweet','loud'],'winter = ฤดูหนาว อากาศ cold = หนาว']],
+reading:{title:'My Christmas',text:`My name is Mali. I live in Thailand. It is not cold here, but I love Christmas!
+
+In December, my family puts up a small tree in the living room. I put a big yellow star on top. My little brother likes the red balls.
+
+On Christmas Eve, we eat pizza and cake. Then we sing songs together. On Christmas morning, I open my gift. It is a pink bag. I am very happy!`,
+qs:[['Where does Mali live?',['In Thailand','In Japan','In England','In Korea'],'ประโยค "I live in Thailand."'],
+['What does Mali put on the tree?',['A yellow star','Red balls','A bell','A pink bag'],'"I put a big yellow star on top." ลูกบอลสีแดงเป็นของที่น้องชายชอบ'],
+['What do they eat on Christmas Eve?',['Pizza and cake','Rice and soup','Cookies and milk','Noodles'],'"On Christmas Eve, we eat pizza and cake."'],
+['What is Mali\'s gift?',['A pink bag','A red ball','A book','A doll'],'"It is a pink bag."'],
+['Is it cold in Thailand at Christmas?',['No, it isn\'t.','Yes, it is very cold.','It snows every day.','The story does not say.'],'"It is not cold here" = ที่นี่ไม่หนาว']]}},
+A2:{th:'พื้นฐาน',desc:'คำกริยาและคำศัพท์ที่ใช้ในเทศกาล',
+vocab:[
+['We ___ the Christmas tree with lights and balls.',['decorate','cook','wash','build'],'decorate = ตกแต่ง'],
+['Each ___ has six sides and falls from the sky.',['snowflake','snowman','sleigh','stocking'],'snowflake = เกล็ดหิมะ มี 6 แฉก'],
+['Santa rides in a ___ pulled by reindeer.',['sleigh','bus','boat','bike'],'sleigh = เลื่อนหิมะ ที่กวางเรนเดียร์ลาก'],
+['We send Christmas ___ to say "Merry Christmas".',['cards','keys','bags','maps'],'Christmas card = การ์ดอวยพรคริสต์มาส'],
+['A sweet stick with red and white stripes is a ___.',['candy cane','gingerbread man','cupcake','cookie jar'],'candy cane = ลูกอมรูปไม้เท้าลายแดงขาว'],
+['The night before Christmas is Christmas ___.',['Eve','Day','Week','Morning'],'Christmas Eve = คืนก่อนวันคริสต์มาส (24 ธ.ค.)'],
+['"Wrap a present" means ___.',['ห่อของขวัญ','แกะของขวัญ','ซื้อของขวัญ','ส่งของขวัญ'],'wrap = ห่อ ส่วน unwrap = แกะ'],
+['Families often have a big Christmas ___ together.',['dinner','homework','exam','meeting'],'Christmas dinner = อาหารค่ำมื้อใหญ่ในวันคริสต์มาส'],
+['Hot chocolate is a ___, sweet drink.',['warm','frozen','sour','salty'],'hot chocolate เป็นเครื่องดื่มอุ่น ๆ = warm'],
+['Children ___ their presents on Christmas morning.',['open','close','cook','wear'],'open presents = เปิด/แกะของขวัญ']],
+reading:{title:'The Christmas Market',text:`Every winter, a Christmas market opens in the old town square near my school. It has more than fifty small wooden stalls. Some stalls sell handmade toys and candles, and others sell food and drinks. My favourite stall sells hot chocolate with marshmallows.
+
+Last Saturday, I went to the market with my best friend, Nina. It was snowing lightly, and the lights on the giant tree looked beautiful. We bought gingerbread cookies and watched children ice skating.
+
+Nina wanted to buy a snow globe for her grandmother, but it was too expensive. In the end, she bought a scarf instead. Before we went home, we took a photo at the photobooth. It is now on my bedroom wall.`,
+qs:[['Where is the Christmas market?',['In the old town square','Inside the school','In a shopping mall','Next to the river'],'"opens in the old town square near my school" ตลาดอยู่ใกล้โรงเรียน ไม่ได้อยู่ในโรงเรียน'],
+['What does the writer\'s favourite stall sell?',['Hot chocolate with marshmallows','Handmade toys','Candles','Gingerbread cookies'],'"My favourite stall sells hot chocolate with marshmallows."'],
+['What was the weather like last Saturday?',['It was snowing lightly.','It was sunny and hot.','It was raining heavily.','It was very windy.'],'"It was snowing lightly" = หิมะตกเบา ๆ'],
+['Why didn\'t Nina buy the snow globe?',['It was too expensive.','It was broken.','It was sold out.','It was too big.'],'"but it was too expensive" = แพงเกินไป'],
+['Where is the photo now?',['On the writer\'s bedroom wall','In Nina\'s bag','At the market','On the Christmas tree'],'"It is now on my bedroom wall."']]}},
+B1:{th:'กลาง',desc:'คำศัพท์บรรยายความรู้สึกและประเพณี',
+vocab:[
+['The market was so ___ that we could hardly move.',['crowded','lonely','silent','cheap'],'crowded = แออัด คนเยอะจนแทบขยับไม่ได้'],
+['A "tradition" is ___.',['a custom passed down over many years','a brand-new invention','a type of Christmas food','a winter sport'],'tradition = ประเพณีที่สืบทอดกันมา'],
+['In Secret Santa, we ___ gifts with our classmates.',['exchange','borrow','steal','return'],'exchange gifts = แลกของขวัญ'],
+['The children were ___ about opening their presents.',['excited','bored','tired','angry'],'be excited about = ตื่นเต้นกับ…'],
+['"Festive" means ___.',['cheerful and suitable for a celebration','very cold and snowy','expensive','quiet and sad'],'festive = บรรยากาศรื่นเริงแบบงานเทศกาล'],
+['Carols are ___.',['traditional Christmas songs','Christmas cakes','winter clothes','small candles'],'carol = เพลงคริสต์มาสแบบดั้งเดิม'],
+['Many people ___ money to charity at Christmas.',['donate','borrow','owe','waste'],'donate = บริจาค (donate money to charity)'],
+['Let\'s ___ the tree before the guests arrive.',['put up','put off','put out','put down'],'put up a tree = ตั้ง/ประดับต้นไม้ ส่วน put off = เลื่อนออกไป'],
+['Gingerbread is flavoured with ___.',['ginger','garlic','lemon','chilli'],'gingerbread ใส่ขิง (ginger) และเครื่องเทศ'],
+['We were ___ to see snow for the first time.',['amazed','annoyed','ashamed','afraid of'],'amazed = ทึ่ง ประหลาดใจในทางดี']],
+reading:{title:'Our First Secret Santa',text:`Secret Santa is a popular way to exchange gifts at schools and offices. Instead of buying presents for everyone, each person picks a name out of a hat and buys a gift for just one person. The fun part is that nobody knows who their "Santa" is until the gifts are opened. Usually, the group agrees on a price limit, such as 200 baht, so that nobody spends too much money.
+
+This year, our class decided to try it for the first time. At first, some students were worried because they didn't know their partner very well. However, our teacher suggested writing a short "wish list" with three things we liked. This made choosing much easier. I picked my classmate Ton, who loves drawing, so I bought him a set of colour pencils.
+
+On the last day before the holiday, we sat in a circle and opened our gifts one by one. Everyone laughed as they tried to guess who their Secret Santa was. It was a simple idea, but it brought our class closer together.`,
+qs:[['How does Secret Santa work?',['Each person buys a gift for only one person.','Everyone buys a gift for everyone.','The teacher buys gifts for the class.','Students make gifts in class.'],'"each person picks a name… and buys a gift for just one person"'],
+['Why does the group agree on a price limit?',['So that nobody spends too much money','So that gifts are more surprising','Because the teacher wants to save money','Because shops are expensive at Christmas'],'"so that nobody spends too much money"'],
+['Why were some students worried at first?',['They didn\'t know their partner very well.','They had no money.','They didn\'t like Ton.','They forgot the date.'],'"because they didn\'t know their partner very well"'],
+['How did the wish list help?',['It made choosing a gift much easier.','It told everyone who their Santa was.','It set the price limit.','It replaced the gifts.'],'"This made choosing much easier."'],
+['What is the writer\'s final opinion?',['It brought the class closer together.','It was too expensive.','It was a waste of time.','Only the teacher enjoyed it.'],'ประโยคสุดท้าย "it brought our class closer together"']]}},
+B2:{th:'กลางค่อนสูง',desc:'คำศัพท์เชิงวิชาการ วัฒนธรรม และการวิเคราะห์',
+vocab:[
+['The town square was ___ with twinkling lights.',['adorned','abandoned','deprived','polluted'],'adorned with = ประดับประดาด้วย'],
+['"Nostalgic" describes a feeling of ___.',['longing for the past','excitement about the future','fear of crowds','physical tiredness'],'nostalgic = คิดถึงวันวาน'],
+['Shops often see a ___ in sales during the holiday season.',['surge','shortage','collapse','deficit'],'surge = การพุ่งขึ้นอย่างรวดเร็ว ยอดขายช่วงเทศกาลมักพุ่งขึ้น'],
+['The charity relies on the ___ of volunteers.',['generosity','greed','jealousy','laziness'],'generosity = ความเอื้อเฟื้อ ใจกว้าง'],
+['Some say Christmas has become too ___, with a focus on buying things.',['commercialised','neglected','ancient','rural'],'commercialised = กลายเป็นเรื่องการค้า'],
+['At midnight, they ___ a toast to the year ahead.',['raised','rose','grew','built'],'raise a toast = ยกแก้วดื่มอวยพร (raise ต้องมีกรรม rise ไม่มี)'],
+['Despite the ___ weather, the parade went ahead.',['inclement','pleasant','mild','sunny'],'inclement weather = อากาศแย่ (despite บอกว่าเป็นอุปสรรค)'],
+['"Goodwill" means ___.',['friendly, helpful feelings towards others','a legal document','a holiday bonus','a type of prayer'],'goodwill = ไมตรีจิต ความปรารถนาดี'],
+['Many families ___ the tradition of decorating the tree together.',['uphold','overthrow','undermine','dismiss'],'uphold a tradition = รักษาไว้ซึ่งประเพณี'],
+['"Yuletide" is an old-fashioned word for ___.',['the Christmas season','New Year\'s Eve','a winter coat','a church bell'],'Yuletide = ช่วงเทศกาลคริสต์มาส (คำเก่า)']],
+reading:{title:'Christmas in a Warm Country',text:`For many people in Europe and North America, Christmas is inseparable from snow, fireplaces and heavy winter coats. Yet for millions of people in the Southern Hemisphere and in tropical countries, the holiday arrives in the middle of a hot summer or a warm dry season. In Australia, for example, families often celebrate with a barbecue in the garden or a picnic on the beach, and it is not unusual to see Santa Claus arriving on a surfboard rather than a sleigh.
+
+In Thailand, where only a small percentage of the population is Christian, Christmas is celebrated less as a religious occasion and more as a festive, commercial event. Shopping centres in Bangkok compete to build the most spectacular light displays, and young people gather to take photos and exchange small gifts.
+
+Some critics argue that this kind of celebration has lost its original meaning. Others, however, believe that traditions naturally change as they travel from one culture to another, and that the core values of Christmas — generosity, kindness and time spent with loved ones — can be shared by anyone, regardless of religion or climate. What seems clear is that the image of a "white Christmas" is only one version of a holiday that is now celebrated in remarkably diverse ways.`,
+qs:[['What is the main idea of the passage?',['Christmas is celebrated in many different ways around the world.','Christmas should only be celebrated in winter.','Australia has the best Christmas traditions.','Shopping centres in Bangkok are too commercial.'],'ใจความหลักอยู่ในประโยคสุดท้าย "celebrated in remarkably diverse ways"'],
+['In paragraph 1, "inseparable from" is closest in meaning to ___.',['closely connected with','far away from','unrelated to','the opposite of'],'inseparable from = แยกไม่ออกจาก ผูกพันใกล้ชิด'],
+['According to the passage, Christmas in Thailand is mainly ___.',['a festive, commercial event','a serious religious holiday','a family barbecue on the beach','celebrated only by tourists'],'"less as a religious occasion and more as a festive, commercial event"'],
+['What do "others" believe?',['Traditions naturally change as they move between cultures.','Christmas has completely lost its meaning.','Only Christians should celebrate Christmas.','Snow is essential to Christmas.'],'"traditions naturally change as they travel from one culture to another"'],
+['Which best describes the writer\'s approach?',['Balanced, presenting different opinions','Strongly against non-religious celebrations','Mocking Australian traditions','Uninterested in the topic'],'ผู้เขียนนำเสนอทั้งฝ่ายวิจารณ์ (Some critics) และอีกฝ่าย (Others) อย่างเป็นกลาง']]}},
+C1:{th:'สูง',desc:'คำศัพท์ขั้นสูง สำนวน และการอ่านเชิงวิเคราะห์',
+vocab:[
+['The festive atmosphere was ___; you could feel it the moment you arrived.',['palpable','negligible','dubious','obsolete'],'palpable = สัมผัสได้ชัดเจน'],
+['Critics argue that consumerism has ___ the true spirit of Christmas.',['eroded','enriched','enhanced','endorsed'],'erode = กัดกร่อน ค่อย ๆ ทำให้เสื่อมลง (critics มองเชิงลบ)'],
+['The ___ of cinnamon and roasted chestnuts filled the air.',['aroma','glimpse','murmur','texture'],'aroma = กลิ่นหอม (filled the air บอกว่าเป็นกลิ่น)'],
+['"Christmas songs are ubiquitous in December." Ubiquitous means ___.',['found everywhere','rarely heard','very old-fashioned','extremely annoying'],'ubiquitous = มีอยู่ทุกหนทุกแห่ง'],
+['The custom of the Christmas tree can be traced ___ to Germany.',['back','off','up','out'],'trace back to = สืบย้อนไปถึง'],
+['"Altruistic" behaviour shows ___.',['selfless concern for others','a desire for profit','a competitive spirit','a lack of care'],'altruistic = เห็นแก่ผู้อื่น ไม่เห็นแก่ตัว'],
+['The village lay ___ in a thick blanket of snow.',['shrouded','stripped','scattered','dispersed'],'shrouded in = ถูกปกคลุมไปด้วย'],
+['Choose the word closest in meaning to "merriment".',['jollity','melancholy','scarcity','solemnity'],'merriment = jollity = ความรื่นเริงสนุกสนาน'],
+['To "splurge" on gifts means to ___.',['spend a lot of money freely','wrap them carefully','return them to the shop','make them by hand'],'splurge = ใช้เงินมือเติบ'],
+['His heartfelt toast struck a ___ chord with the guests.',['poignant','frivolous','vacant','rigid'],'strike a poignant chord = กระทบใจ ซาบซึ้ง']],
+reading:{title:'The Economics of Generosity',text:`Each December, economists revisit a provocative question: is Christmas gift-giving economically wasteful? The argument rests on the notion of "deadweight loss". When we buy something for ourselves, we spend money on items we value at least as much as their price. When someone else buys for us, however, they are merely guessing at our preferences, and the recipient often values the gift at considerably less than it cost. Multiplied across an entire nation, some researchers have suggested, this gap could amount to billions in lost value every year.
+
+Critics, though, contend that this analysis overlooks what makes gifts meaningful in the first place. A present is not merely a transfer of goods; it is a signal of attention, affection and social connection. The time spent choosing, wrapping and presenting a gift carries a symbolic value that a cash transfer cannot replicate. Indeed, many people would feel uncomfortable receiving an envelope of cash from a close friend, precisely because it strips away that sentiment.
+
+Perhaps the most reasonable conclusion is that both perspectives capture part of the truth. Gift-giving may be inefficient in narrow economic terms, yet its social returns — strengthened relationships and a shared sense of occasion — are real, if difficult to measure. The growing popularity of wish lists and gift cards may represent a pragmatic compromise between the two.`,
+qs:[['In the passage, "deadweight loss" refers to ___.',['the value lost when recipients value gifts at less than their cost','the cost of wrapping paper','money spent on parties','the weight of heavy presents'],'ย่อหน้าแรกอธิบายว่าผู้รับให้คุณค่าของขวัญน้อยกว่าราคาที่จ่ายไป'],
+['Why do critics disagree with the economic argument?',['It ignores the symbolic and social value of gifts.','It overestimates how much people spend.','It ignores the cost of shipping.','It is based on outdated prices.'],'"this analysis overlooks what makes gifts meaningful… a signal of attention, affection and social connection"'],
+['According to the passage, why might people feel uncomfortable receiving cash from a close friend?',['It strips away the sentiment behind the gift.','Cash is difficult to spend.','It is usually too little money.','It is considered illegal.'],'"precisely because it strips away that sentiment"'],
+['The phrase "pragmatic compromise" suggests that wish lists and gift cards ___.',['are a practical middle ground between efficiency and meaning','completely solve the problem of waste','are more meaningful than traditional gifts','should replace all forms of gift-giving'],'pragmatic compromise = ทางสายกลางที่ใช้ได้จริงระหว่างสองมุมมอง'],
+['What is the writer\'s overall conclusion?',['Both perspectives are partly correct.','Gift-giving should be abolished.','Economists are completely wrong.','Cash is always the best gift.'],'"both perspectives capture part of the truth"']]}}};
+
+/* ---------- Christmas English Challenge ---------- */
+const WB={
+A1:[['tree','ต้นไม้','a tall plant with a trunk and branches','🌲'],['gift','ของขวัญ','something you give to someone','🎁'],['snow','หิมะ','soft white ice that falls from the sky in winter','🌨️'],['star','ดาว','a bright light in the night sky','⭐'],['bell','กระดิ่ง','a metal object that rings','🔔'],['snowman','ตุ๊กตาหิมะ','a figure of a person made of snow','⛄'],['reindeer','กวางเรนเดียร์','an animal that pulls Santa\'s sleigh','🦌'],['candle','เทียน','a stick of wax that gives light when it burns','🕯️'],['cake','เค้ก','a sweet food you bake for a party','🎂'],['cookie','คุกกี้','a small, flat, sweet biscuit','🍪'],['hat','หมวก','something you wear on your head','🎩'],['sock','ถุงเท้า','something you wear on your foot','🧦'],['card','การ์ด','a folded paper with a message for someone','💌'],['cold','หนาว','having a low temperature',''],['happy','มีความสุข','feeling good and pleased',''],['family','ครอบครัว','parents, children and relatives','👨‍👩‍👧'],['sing','ร้องเพลง','to make music with your voice',''],['winter','ฤดูหนาว','the coldest season of the year',''],['angel','นางฟ้า','a spirit with wings, often on top of a tree','👼'],['moon','ดวงจันทร์','the round light in the sky at night','🌙']],
+A2:[['decorate','ตกแต่ง','to make something look pretty for a special day',''],['sleigh','เลื่อนหิมะ','a vehicle that slides over snow','🛷'],['wrap','ห่อ','to cover a present with paper',''],['celebrate','เฉลิมฉลอง','to do something enjoyable for a special day',''],['ornament','ของประดับ','a small decoration you hang on a tree',''],['chimney','ปล่องไฟ','a pipe on the roof that lets smoke out',''],['fireplace','เตาผิง','a place in a room where you make a fire',''],['scarf','ผ้าพันคอ','a long piece of cloth you wear around your neck','🧣'],['gloves','ถุงมือ','things you wear on your hands to keep them warm','🧤'],['holiday','วันหยุด','a day when you do not go to work or school',''],['invite','เชิญ','to ask someone to come to an event',''],['guest','แขก','a person who visits your home or party',''],['midnight','เที่ยงคืน','twelve o\'clock at night',''],['wish','คำอวยพร','a hope that something good will happen',''],['gingerbread','ขนมปังขิง','a sweet brown cake or cookie made with ginger',''],['ice skating','สเก็ตน้ำแข็ง','moving on ice wearing special boots','⛸️'],['hot chocolate','ช็อกโกแลตร้อน','a warm, sweet drink made from cocoa','☕'],['lights','ไฟประดับ','small lamps used to decorate trees and houses','💡'],['parade','ขบวนพาเหรด','a line of people walking through the street to celebrate',''],['snowflake','เกล็ดหิมะ','a single small piece of snow','']],
+B1:[['tradition','ประเพณี','a custom passed down over many years'],['exchange','แลกเปลี่ยน','to give something and receive something in return'],['festive','รื่นเริง (แบบเทศกาล)','cheerful and suitable for a celebration'],['donate','บริจาค','to give money or goods to help others'],['crowded','แออัด','full of too many people'],['excited','ตื่นเต้น','feeling very happy and eager'],['charity','การกุศล','an organisation that helps people in need'],['carol','เพลงคริสต์มาส','a traditional Christmas song'],['generous','ใจกว้าง','happy to give more than is expected'],['memorable','น่าจดจำ','worth remembering'],['wrapping paper','กระดาษห่อของขวัญ','colourful paper for covering presents'],['atmosphere','บรรยากาศ','the feeling or mood of a place'],['gather','รวมตัวกัน','to come together in one place'],['receive','ได้รับ','to get something that someone gives you'],['thankful','รู้สึกขอบคุณ','feeling grateful'],['feast','งานเลี้ยงอาหารมื้อใหญ่','a large, special meal'],['volunteer','อาสาสมัคร','a person who works without being paid to help'],['souvenir','ของที่ระลึก','something you keep to remember a place or event'],['amazed','ทึ่ง ประหลาดใจ','very surprised in a good way'],['occasion','โอกาสพิเศษ','a special event or time']],
+B2:[['adorn','ประดับประดา','to make something more beautiful by adding decorations'],['nostalgic','คิดถึงวันวาน','feeling a longing for the past'],['generosity','ความเอื้อเฟื้อ','the quality of giving freely'],['goodwill','ไมตรีจิต','friendly, helpful feelings towards others'],['commercialised','ถูกทำให้เป็นเรื่องการค้า','focused too much on making money'],['inclement','(อากาศ) เลวร้าย','cold, wet or stormy'],['uphold','ธำรงไว้ รักษาไว้','to support and keep something going'],['spectacular','ตระการตา','extremely impressive to look at'],['anticipation','การเฝ้ารอคอย','excited waiting for something to happen'],['reunion','การกลับมาพบกันอีกครั้ง','a meeting of people after a long time apart'],['heartwarming','อบอุ่นหัวใจ','causing feelings of happiness and kindness'],['extravagant','ฟุ่มเฟือย','spending much more money than is reasonable'],['ritual','พิธีกรรม','a set of actions always done in the same way'],['compassion','ความเห็นอกเห็นใจ','strong sympathy for people who are suffering'],['diverse','หลากหลาย','including many different types'],['consumerism','บริโภคนิยม','a focus on buying more and more goods'],['glisten','ส่องประกายระยิบระยับ','to shine because it is wet or icy'],['hospitality','การต้อนรับขับสู้','friendly treatment of guests'],['cherish','ทะนุถนอม','to love and care for something deeply'],['jubilant','ปลาบปลื้ม ดีใจล้น','extremely happy because of success']],
+C1:[['palpable','สัมผัสได้ชัดเจน','so strong it can almost be touched'],['ubiquitous','มีอยู่ทุกหนทุกแห่ง','seeming to be everywhere'],['altruistic','เห็นแก่ผู้อื่น','showing selfless concern for others'],['merriment','ความรื่นเริงสนุกสนาน','happy, cheerful enjoyment'],['erode','กัดกร่อน','to gradually weaken or destroy'],['poignant','สะเทือนใจ','causing a sharp feeling of sadness or emotion'],['splurge','ใช้เงินมือเติบ','to spend a lot of money on something you enjoy'],['shroud','ปกคลุม','to cover something completely so it is hidden'],['aroma','กลิ่นหอม','a pleasant smell'],['convivial','ครื้นเครงเป็นกันเอง','friendly, lively and enjoyable'],['benevolent','มีเมตตา','kind and wanting to help'],['solemn','เคร่งขรึม','serious and formal'],['frugal','มัธยัสถ์','careful not to spend much money'],['opulent','หรูหราอลังการ','showing great wealth'],['ephemeral','ชั่วครู่ชั่วยาม','lasting for a very short time'],['sentimental','อ่อนไหวทางอารมณ์','connected with feelings and memories'],['reminisce','รำลึกความหลัง','to talk or think about pleasant past events'],['provocative','กระตุ้นให้ถกเถียง','intended to make people react or think'],['indulge','ตามใจตัวเอง','to allow yourself something you enjoy'],['pragmatic','ใช้ได้จริง เน้นผลจริง','dealing with things in a practical way']]};
+const LVS=['A1','A2','B1','B2','C1'];let qz=null;
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function speakEN(t){try{const u=new SpeechSynthesisUtterance(String(t).replace(/_{2,}/g,'blank').replace(/[\u0E00-\u0E7F]+/g,' ').replace(/\p{Extended_Pictographic}/gu,''));u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('อุปกรณ์นี้ไม่รองรับเสียงอ่าน')}}
+function qzKey(){return'xmasQuiz:'+(acct||'guest')}
+function starsOf(sc,n){const r=sc/n;return r>=.9?3:r>=.7?2:r>=.5?1:0}
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function genQ(lv){const B=WB[lv],e=pick(B),oth=shuf(B.filter(x=>x!==e)).slice(0,3),types=['m','w','d'];if(e[3])types.push('e','e');const t=pick(types),ex=`${e[0]} = ${e[1]} — ${e[2]}`;
+  if(t==='m')return{key:lv+t+e[0],lv,q:`What does "${e[0]}" mean?`,o:[e[1],...oth.map(x=>x[1])],ex};
+  if(t==='w')return{key:lv+t+e[0],lv,q:`Which word means "${e[1]}"?`,o:[e[0],...oth.map(x=>x[0])],ex};
+  if(t==='e')return{key:lv+t+e[0],lv,q:`${e[3]} What is this?`,o:[e[0],...oth.map(x=>x[0])],ex};
+  return{key:lv+t+e[0],lv,q:`Which word means: ${e[2]}?`,o:[e[0],...oth.map(x=>x[0])],ex}}
+function handQ(lv){const i=Math.random()*QZ[lv].vocab.length|0,[q,o,ex]=QZ[lv].vocab[i];return{key:lv+'h'+i,lv,q,o,ex}}
+function drawQ(lv,recent){for(let n=0;n<30;n++){const L=lv==='ALL'?pick(LVS):lv,it=Math.random()<.6?genQ(L):handQ(L);if(!recent.includes(it.key)){recent.push(it.key);if(recent.length>14)recent.shift();return mkItem(it)}}return mkItem(genQ(lv==='ALL'?pick(LVS):lv))}
+function mkItem({q,o,ex,lv}){const perm=shuf(o.map((t,k)=>({t,k})));return{q,opts:perm,ex,lv,ans:perm.findIndex(x=>x.k===0)}}
+let qzOn=false;function qzOpen(){qzOn=true;closeSheets();if(studio)exitStudio();$('#quiz').classList.add('on');qzHome()}
+function qzClose(){qzOn=false;$('#quiz').classList.remove('on');try{speechSynthesis.cancel()}catch(e){}}
+const qzBackH=()=>{if(qz&&qz.mode==='e'&&qz.picks.length)qzResult();else qzHome()};$('#qzClose').onclick=qzClose;$('#qzBack').onclick=qzBackH;$('#quizBtn').onclick=qzOpen;
+function qzHome(){qz=null;$('#qzBack').hidden=true;$('#qzTitle').textContent='Christmas English Challenge';const best=store.get(qzKey(),{});const m=$('#qzMain');
+  m.innerHTML=`<p class="qzIntro">คำศัพท์ 10 ข้อสุ่มชุดใหม่ทุกครั้ง • Reading สลับลำดับคำถามและตัวเลือก • <b>🔁 สุ่มไม่รู้จบ</b> คำถามมาเรื่อย ๆ จนกว่าจะกดหยุด ตอบถูกทุก 10 ข้อได้ของขวัญ 🎁</p>
+  <button type="button" class="btn" id="qzAll" style="margin-bottom:12px">🔁 สุ่มไม่รู้จบ ทุกระดับปนกัน (A1–C1) <span style="font-weight:500">• 🔥 สถิติตอบถูกติดกัน ${best.ALLe||0}</span></button><div class="lvGrid">`+
+  LVS.map(lv=>{const L=QZ[lv],bv=best[lv+'v']||0,br=best[lv+'r']||0;return`<div class="lv"><span class="tag">${lv}</span><span class="th">${escH(L.th)}</span><small>${escH(L.desc)}</small>
+    <button type="button" class="go" data-lv="${lv}" data-m="v">📖 คำศัพท์ 10 ข้อ <span class="stars">${starStr(bv)}</span></button>
+    <button type="button" class="go" data-lv="${lv}" data-m="r">📰 Reading <span class="stars">${starStr(br)}</span></button>
+    <button type="button" class="go" data-lv="${lv}" data-m="e">🔁 สุ่มไม่รู้จบ <span class="stars">🔥 ${best[lv+'e']||0}</span></button></div>`}).join('')+'</div>';
+  m.querySelectorAll('.go').forEach(b=>b.onclick=()=>qzStart(b.dataset.lv,b.dataset.m));$('#qzAll').onclick=()=>qzStart('ALL','e');m.scrollTop=0}
+function qzStart(lv,mode){const recent=[];let items;
+  if(mode==='r')items=shuf(QZ[lv].reading.qs.map(([q,o,ex])=>mkItem({q,o,ex,lv})));
+  else if(mode==='v'){items=[];for(let k=0;k<10;k++)items.push(drawQ(lv,recent))}
+  else items=[drawQ(lv,recent)];
+  qz={lv,mode,i:0,score:0,picks:[],items,recent,streak:0,bestStreak:0,gifts:0};
+  $('#qzBack').hidden=false;$('#qzBack').onclick=qzBackH;$('#qzBack').textContent=mode==='e'?'■ หยุด & ดูผล':'‹ เลือกระดับ';
+  $('#qzTitle').textContent=`${lv==='ALL'?'A1–C1':lv} • ${mode==='v'?'Christmas Vocabulary':mode==='e'?'Endless Random':'Reading: '+QZ[lv].reading.title}`;qzQ();sfx(784)}
+function qzQ(){const it=qz.items[qz.i],n=qz.items.length,m=$('#qzMain'),e=qz.mode==='e';
+  const top=e?`<div class="qtop"><b>ข้อ ${qz.i+1}</b><b>✔ ${qz.score}</b><b>🔥 ${qz.streak}</b><span style="flex:1"></span>${qz.lv==='ALL'?`<b style="background:#ffe1ea;border-radius:99px;padding:2px 10px">${it.lv}</b>`:''}</div>`
+   :`<div class="qtop"><b>ข้อ ${qz.i+1}/${n}</b><div class="prog"><i style="width:${qz.i/n*100}%"></i></div><b>✔ ${qz.score}</b></div>`;
+  const qhtml=top+`<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><p class="qtext">${escH(it.q)}</p><button type="button" class="spk" id="qzSpk">🔊 ฟัง</button></div>
+   <div class="opts">${it.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}"><span>${'ABCD'[k]}</span>${escH(o.t)}</button>`).join('')}</div><div id="qzFb"></div><div class="qnav" id="qzNav"></div>`;
+  const L=QZ[qz.lv];m.innerHTML=qz.mode==='r'?`<div class="qzBody read"><div class="passage"><h3>${escH(L.reading.title)}<button type="button" class="spk" id="qzRead">🔊 ฟังบทอ่าน</button></h3>${escH(L.reading.text)}</div><div>${qhtml}</div></div>`:`<div class="qzBody">${qhtml}</div>`;
+  $('#qzSpk').onclick=()=>speakEN(it.q);if($('#qzRead'))$('#qzRead').onclick=()=>speakEN(L.reading.text);
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>qzPick(+b.dataset.k));if(qz.mode!=='r')m.scrollTop=0}
+function qzPick(k){const it=qz.items[qz.i],ok=k===it.ans,e=qz.mode==='e';qz.picks[qz.i]=k;let bonus='';
+  if(ok){qz.score++;qz.streak++;qz.bestStreak=Math.max(qz.bestStreak,qz.streak);if(e&&qz.score%10===0){qz.gifts++;me.gifts=(me.gifts||0)+1;$('#meStat').textContent=`ของขวัญที่ได้รับ ${me.gifts}`;saveMe();firework();bonus=`<br>🎁 ตอบถูกครบ ${qz.score} ข้อ ได้รับของขวัญ +1!`}}else qz.streak=0;
+  document.querySelectorAll('#qzMain .opt').forEach((b,j)=>{b.disabled=true;if(j===it.ans)b.classList.add('ok');else if(j===k)b.classList.add('no')});
+  $('#qzFb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?(qz.streak>=3?`✅ ถูกต้อง! 🔥 ติดกัน ${qz.streak} ข้อ`:'✅ ถูกต้อง!'):'❌ ยังไม่ถูก'}</b> คำตอบ: <b>${escH(it.opts[it.ans].t)}</b><br>${escH(it.ex)}${bonus}</div>`;
+  sfx(ok?1046:330,.35,.06);if(ok)react(me,pick(['👏','❤️','🎉']));
+  const last=!e&&qz.i===qz.items.length-1,nav=$('#qzNav');
+  nav.innerHTML=`<button type="button" class="btn" id="qzNext">${last?'ดูผลคะแนน 🎉':'ข้อต่อไป ›'}</button>`+(e?'<button type="button" class="btn g" id="qzStop">■ หยุด & ดูผล</button>':'');
+  $('#qzNext').onclick=()=>{if(last)return qzResult();if(e)qz.items.push(drawQ(qz.lv,qz.recent));qz.i++;qzQ()};if(e)$('#qzStop').onclick=qzResult;$('#qzNext').focus()}
+function qzResult(){const e=qz.mode==='e',n=qz.picks.filter(x=>x!==undefined).length,key=qz.lv+qz.mode,best=store.get(qzKey(),{});let gain=0,st=0,head,sub;
+  if(e){if(qz.bestStreak>(best[key]||0)){best[key]=qz.bestStreak;store.set(qzKey(),best)}gain=qz.gifts;const acc=n?Math.round(qz.score/n*100):0;
+    head=`${qz.score} / ${n}`;sub=`<p style="font-size:17px;font-weight:700;margin:8px 0">ความแม่นยำ ${acc}% • 🔥 ตอบถูกติดกันสูงสุด ${qz.bestStreak} ข้อ${qz.bestStreak>0&&qz.bestStreak>=(best[key]||0)?' (สถิติใหม่!)':''}</p>`}
+  else{st=starsOf(qz.score,n);const old=best[key]||0;if(st>old){gain=st-old;best[key]=st;store.set(qzKey(),best);me.gifts=(me.gifts||0)+gain;$('#meStat').textContent=`ของขวัญที่ได้รับ ${me.gifts}`;saveMe()}
+    head=`${qz.score} / ${n}`;sub=`<div class="stars">${starStr(st)}</div><p style="font-size:17px;font-weight:700;margin:8px 0">${st===3?'ยอดเยี่ยมมาก! Excellent! 🌟':st===2?'เก่งมาก! Great job! ✨':st===1?'ดีแล้ว! ลองอีกครั้งเพื่อเก็บดาวเพิ่มนะ':'ไม่เป็นไร ลองอ่านเฉลยแล้วทำใหม่ได้เลย 💪'}</p>`}
+  if((e&&qz.score>=10)||st>=2){for(let k=0;k<3;k++)setTimeout(firework,k*400);[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>sfx(f,.5,.06),i*140))}
+  const lvName=qz.lv==='ALL'?'A1–C1':qz.lv,modeName=e?'Endless Random':qz.mode==='v'?'Vocabulary':'Reading';
+  if(n)feed('English Quiz',`${me.name} ทำ ${lvName} ${modeName} ได้ ${qz.score}/${n}${e?` 🔥${qz.bestStreak}`:' '+starStr(st)}`,true);
+  const done=qz.items.slice(0,n),m=$('#qzMain');$('#qzBack').textContent='‹ เลือกระดับ';$('#qzBack').onclick=qzHome;
+  m.innerHTML=`<div class="res"><p style="margin:0;font-weight:700;color:var(--mute)">${lvName} • ${modeName}</p><div class="big">${head}</div>${sub}${gain?`<p style="margin:0">🎁 ได้รับของขวัญ +${gain}</p>`:''}
+   <div class="qnav" style="max-width:560px;margin:14px auto 0"><button type="button" class="btn" id="qzAgain">${e?'🔁 สุ่มต่ออีกรอบ':'สุ่มชุดใหม่ / ทำอีกครั้ง'}</button><button type="button" class="btn g" id="qzHomeB">เลือกระดับอื่น</button></div></div>
+   ${done.length?`<h3 style="color:var(--rose);margin:18px 0 0">เฉลย${e&&done.length>40?' 40 ข้อล่าสุด':'ทุกข้อ'}</h3><div class="rv">${done.slice(-40).map((it,i)=>{const p=qz.picks[qz.picks.length-Math.min(40,done.length)+i];const ok=p===it.ans;return`<div class="${ok?'':'w'}"><b>${escH(it.q)}</b><br>${ok?'✅ ':'❌ คุณตอบ: '+escH(it.opts[p].t)+' • '}คำตอบ: <b>${escH(it.opts[it.ans].t)}</b><br><span style="color:var(--mute)">${escH(it.ex)}</span></div>`}).join('')}</div>`:''}`;
+  const lv=qz.lv,md=qz.mode;$('#qzAgain').onclick=()=>qzStart(lv,md);$('#qzHomeB').onclick=qzHome;m.scrollTop=0}
+addEventListener('keydown',e=>{if(!$('#quiz').classList.contains('on')||e.target.tagName==='INPUT')return;if(e.key==='Enter'&&$('#qzNext')&&document.activeElement!==$('#qzNext')){e.preventDefault();$('#qzNext').click()}});
+addEventListener('keydown',e=>{if(!$('#quiz').classList.contains('on'))return;if(e.key==='Escape')qzClose();else if(qz&&/^[1-4a-dA-D]$/.test(e.key)&&e.target.tagName!=='INPUT'){const k='1234'.includes(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());const b=document.querySelectorAll('#qzMain .opt')[k];if(b&&!b.disabled)b.click()}});
+/* ---------- player accounts ---------- */
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ACC='xmasAccounts',ADM='xmasAdmin';
+function accounts(){return store.get(ACC,{})}
+async function sha(t){if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let h1=0x811c9dc5,h2=0x1234567;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619);h2=Math.imul(h2^c,2654435761)}return'f'+(h1>>>0).toString(16)+(h2>>>0).toString(16)}
+const rndSalt=()=>{const a=new Uint8Array(12);(window.crypto||{}).getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256);return[...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
+let authMode='login',fails=0,lockUntil=0;
+function setAuthMode(m){authMode=m;$('#tLogin').classList.toggle('on',m==='login');$('#tReg').classList.toggle('on',m==='reg');$('#aPin2Row').hidden=m!=='reg';$('#aPin').autocomplete=m==='reg'?'new-password':'current-password';
+  $('#authGo').textContent=m==='reg'?'สมัครและเข้าเล่น ♥':'เข้าสู่ตลาดคริสต์มาส ♥';$('#authMsg').textContent=''}
+function renderRecent(){const list=Object.values(accounts()).sort((a,b)=>(b.last||0)-(a.last||0)).slice(0,6),el=$('#recent');el.innerHTML='';
+  list.forEach(r=>{const b=document.createElement('button');b.type='button';b.className='chipAcc';b.textContent='👤 '+r.name;b.onclick=()=>{setAuthMode('login');$('#aName').value=r.name;$('#aPin').value='';$('#aPin').focus()};el.appendChild(b)});
+  setAuthMode(list.length?'login':'reg')}
+$('#tLogin').onclick=()=>setAuthMode('login');$('#tReg').onclick=()=>setAuthMode('reg');
+$('#authForm').onsubmit=async e=>{e.preventDefault();const msg=$('#authMsg'),name=$('#aName').value.trim().replace(/\s+/g,' ').slice(0,14),pin=$('#aPin').value.trim();
+  if(Date.now()<lockUntil){msg.textContent=`ใส่รหัสผิดหลายครั้ง รออีก ${Math.ceil((lockUntil-Date.now())/1000)} วินาที`;return}
+  if(name.length<2){msg.textContent='ตั้งชื่อผู้เล่นอย่างน้อย 2 ตัวอักษร';return}
+  if(!/^\d{4,6}$/.test(pin)){msg.textContent='รหัส PIN ต้องเป็นตัวเลข 4–6 หลัก';return}
+  const A=accounts(),k=name.toLowerCase();
+  if(authMode==='reg'){
+    if(A[k]){msg.textContent='ชื่อนี้มีผู้ใช้แล้ว กด “เข้าสู่ระบบ” หรือใช้ชื่ออื่น';return}
+    if(pin!==$('#aPin2').value.trim()){msg.textContent='รหัส PIN สองช่องไม่ตรงกัน';return}
+    if(NPCN.includes(name)||BOTN.includes(name)){msg.textContent='ชื่อนี้ซ้ำกับตัวละครในเกม ลองชื่ออื่นนะ';return}
+    const salt=rndSalt();A[k]={name,salt,hash:await sha(salt+pin),o:JSON.parse(JSON.stringify(me.o)),gifts:0,created:Date.now(),last:Date.now()};
+    if(!store.set(ACC,A)){msg.textContent='เบราว์เซอร์นี้บันทึกข้อมูลไม่ได้ ลองเล่นแบบผู้เยี่ยมชม';return}enterGame(A[k],true);return}
+  const r=A[k];if(!r){msg.textContent='ไม่พบชื่อนี้ในเครื่องนี้ กด “สมัครผู้เล่นใหม่”';return}
+  if(await sha(r.salt+pin)!==r.hash){if(++fails>=5){lockUntil=Date.now()+30000;fails=0}msg.textContent='รหัส PIN ไม่ถูกต้อง';return}
+  fails=0;r.last=Date.now();store.set(ACC,A);enterGame(r,false)};
+$('#guestGo').onclick=()=>enterGame(null,false);
+function enterGame(rec,isNew){acct=rec?rec.name.toLowerCase():null;const old=byName(rec?rec.name:'');if(old&&old!==me){if(npcs.includes(old))npcs.splice(npcs.indexOf(old),1);old.remove()}
+  me.name=rec?rec.name:'ผู้เยี่ยมชม'+(100+Math.random()*900|0);if(rec&&rec.o)me.o=JSON.parse(JSON.stringify(rec.o));me.gifts=rec?rec.gifts||0:0;me.setLabel();me.rebuild();
+  if(rec)loadTree(true);$('#pName').readOnly=!!rec;$('#pNameNote').textContent=rec?'ชื่อนี้ผูกกับบัญชีของคุณ':'โหมดผู้เยี่ยมชม: เปลี่ยนชื่อได้ แต่ข้อมูลจะไม่ถูกบันทึก';
+  saveMe();syncDress();$('#meStat').textContent=`ของขวัญที่ได้รับ ${me.gifts}`;updCount();
+  $('#start').hidden=true;$('#aPin').value=$('#aPin2').value='';
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();music(true)}catch(e){}}
+  toast(rec?(isNew?`สมัครเรียบร้อย ยินดีต้อนรับ ${rec.name} ✨`:`ยินดีต้อนรับกลับมา ${rec.name} ♥`):'โหมดผู้เยี่ยมชม — ชุดและต้นไม้จะไม่ถูกบันทึก');
+  feed('ระบบ',`${me.name} เข้าสู่ตลาดคริสต์มาส`,true)}
+function logout(){if(studio)exitStudio();saveMe();if(acct)saveTree(true);stopTour();closeSheets();adminOn=false;acct=null;renderRecent();$('#authMsg').textContent='';$('#start').hidden=false;setTimeout(()=>$('#aPin').focus(),50)}
+$('#logoutBtn').onclick=logout;$('#logoutBtn2').onclick=logout;
+/* ---------- admin passcode ---------- */
+let adminOn=false,admFails=0,admLockUntil=0,lockCb=null,admSetting=false;
+function openLock(cb,set){lockCb=cb;const has=!!store.get(ADM,null);admSetting=!!set||!has;
+  $('#lkTitle').textContent=set?'🔐 ตั้งรหัสแอดมินใหม่':has?'🔒 ใส่รหัสแอดมิน':'🔐 ตั้งรหัสแอดมินครั้งแรก';
+  $('#lkSub').textContent=admSetting?'อย่างน้อย 6 ตัวอักษร ใช้ปลดล็อกหน้าตั้งค่า โหมด OBS และการจัดการผู้เล่น':'หน้าตั้งค่าใช้ได้เฉพาะแอดมิน';
+  $('#lkPass2').hidden=!admSetting;$('#lkPass').autocomplete=admSetting?'new-password':'current-password';$('#lkMsg').textContent='';$('#lkPass').value=$('#lkPass2').value='';$('#lock').classList.add('on');setTimeout(()=>$('#lkPass').focus(),50)}
+function closeLock(){$('#lock').classList.remove('on')}
+$('#lkCancel').onclick=()=>{closeLock();lockCb=null};
+$('#lkForm').onsubmit=async e=>{e.preventDefault();const p=$('#lkPass').value,m=$('#lkMsg');
+  if(Date.now()<admLockUntil){m.textContent=`ใส่ผิดหลายครั้ง รออีก ${Math.ceil((admLockUntil-Date.now())/1000)} วินาที`;return}
+  if(admSetting){if(p.length<6){m.textContent='รหัสต้องยาวอย่างน้อย 6 ตัวอักษร';return}if(p!==$('#lkPass2').value){m.textContent='รหัสสองช่องไม่ตรงกัน';return}
+    const salt=rndSalt();store.set(ADM,{salt,hash:await sha(salt+p)});adminOn=true;closeLock();toast('🔐 บันทึกรหัสแอดมินแล้ว');const cb=lockCb;lockCb=null;cb&&cb();return}
+  const rec=store.get(ADM,null);if(await sha(rec.salt+p)!==rec.hash){if(++admFails>=5){admLockUntil=Date.now()+60000;admFails=0}m.textContent='รหัสแอดมินไม่ถูกต้อง';$('#lkPass').select();return}
+  admFails=0;adminOn=true;closeLock();toast('🔓 เข้าสู่โหมดแอดมิน');const cb=lockCb;lockCb=null;cb&&cb()};
+$('#aLock').onclick=()=>{adminOn=false;closeSheets();toast('🔒 ล็อกโหมดแอดมินแล้ว')};
+$('#aPwd').onclick=()=>openLock(null,true);
+function renderAccs(){const el=$('#accList');el.innerHTML='';const A=accounts(),keys=Object.keys(A);
+  if(!keys.length){el.innerHTML='<p class="note">ยังไม่มีผู้เล่นสมัครในเครื่องนี้</p>';return}
+  keys.sort((a,b)=>(A[b].last||0)-(A[a].last||0)).forEach(k=>{const r=A[k],row=document.createElement('div');row.className='fr';const n=document.createElement('b');n.textContent=(k===acct?'⭐ ':'👤 ')+r.name;row.appendChild(n);
+    const act=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;let armed=false;b.onclick=()=>{if(!armed){armed=true;b.textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{armed=false;b.textContent=t},3000);return}f()};row.appendChild(b)};
+    act('รีเซ็ต PIN เป็น 0000',async()=>{const A2=accounts();A2[k].salt=rndSalt();A2[k].hash=await sha(A2[k].salt+'0000');store.set(ACC,A2);toast(`รีเซ็ต PIN ของ ${r.name} เป็น 0000 แล้ว`);renderAccs()});
+    if(k!==acct)act('ลบบัญชี',()=>{const A2=accounts();delete A2[k];store.set(ACC,A2);store.del('xmasTree1:'+k);toast(`ลบบัญชี ${r.name} แล้ว`);renderAccs()});
+    el.appendChild(row)})}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#lock').classList.contains('on'))closeLock()});
+renderRecent();setTimeout(()=>{if(!$('#start').hidden)($('#aName').value?$('#aPin'):$('#aName')).focus()},300);
+}
+</script>
+</body>
+</html>
